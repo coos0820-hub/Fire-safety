@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消防管理系統</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","Noto Sans CJK TC",sans-serif;background:#eef1f5;color:#1d2733;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:#7f1d1d;color:#fff;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}header h1 small{opacity:.75;font-weight:400;font-size:13px}.sp{flex:1}
+.pill{background:#ffffff22;border-radius:14px;padding:4px 12px;font-size:13px;color:#fff;border:0}button.pill:hover{background:#ffffff44}
+nav{background:#fff;border-bottom:1px solid #d5dbe3;padding:0 12px;display:flex;flex-wrap:wrap}
+nav button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;color:#33465c}nav button.on{border-color:#b91c1c;color:#7f1d1d;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.bar{padding:6px 16px;font-size:13px;border-bottom:1px solid #e6d38a;background:#fff3cd;color:#6b5200}.bar.err{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.card{background:#fff;border:1px solid #d9dfe7;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px}.card h3{font-size:15px;margin:14px 0 6px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.kpi div{background:#fff;border:1px solid #d9dfe7;border-radius:8px;padding:12px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.2}.kpi .r b{color:#b91c1c}.kpi .y b{color:#b45309}.kpi .g b{color:#15803d}
+.btn{background:#7f1d1d;color:#fff;border:1px solid #7f1d1d;border-radius:6px;padding:6px 14px}.btn.o{background:#fff;color:#7f1d1d;border-color:#c9a3a3}.btn.s{padding:3px 10px;font-size:13px}.btn:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e3e8ee;padding:7px 8px;text-align:left;vertical-align:top}th{font-size:13px;color:#51606f;background:#f6f8fa}
+input,select,textarea{border:1px solid #c5ced9;border-radius:6px;padding:6px 8px;background:#fff;max-width:100%}textarea{width:100%;min-height:70px}input.w{width:100%}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#51606f}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tag{display:inline-block;border-radius:10px;padding:1px 10px;font-size:12.5px;white-space:nowrap;background:#e9edf2;color:#33465c}.tag.r{background:#fee2e2;color:#991b1b}.tag.y{background:#fef3c7;color:#854d0e}.tag.g{background:#dcfce7;color:#166534}
+.hint{color:#5d6b7a;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.warn{background:#fff7e0;border:1px solid #eccd7a;border-radius:6px;padding:8px 12px;margin:8px 0}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.cal .card{margin:0;padding:10px 12px}.cal .now{border:2px solid #b91c1c}
+.ci{display:flex;gap:6px;font-size:13.5px;padding:3px 0;width:100%;text-align:left;border:0;background:none;align-items:flex-start}.ci:hover{background:#f4f6f9}.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:#aab4bf}.dot.r{background:#dc2626}.dot.y{background:#f59e0b}.dot.g{background:#16a34a}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step{border:1px solid #d9dfe7;border-radius:8px;padding:10px 12px}.step.g{background:#f0fdf4;border-color:#86d3a0}.step.r{background:#fef2f2;border-color:#f3a3a3}.step.y{background:#fffbeb;border-color:#eccd7a}
+.rad label{margin-right:4px;display:inline-block;border:1px solid #c5ced9;border-radius:6px;padding:4px 10px;cursor:pointer;background:#fff;white-space:nowrap}.rad input{position:absolute;opacity:0;width:0}.rad label:has(input:checked){background:#1f3a5f;color:#fff;border-color:#1f3a5f}.rad label:has(input:focus-visible){outline:2px solid #2563eb}
+.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.ph>div{border:1px solid #d9dfe7;border-radius:8px;padding:10px}.ph img{width:100%;height:165px;object-fit:contain;background:#f1f4f8}
+.mask{position:fixed;inset:0;background:#0f172a99;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}.dlg{background:#fff;border-radius:10px;padding:18px 20px;width:520px;max-width:100%;max-height:92vh;overflow:auto}.dlg h3{margin:0 0 10px}.dlg label.f{margin-bottom:8px}.dlg .row{justify-content:flex-end;margin-top:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d2733;color:#fff;padding:9px 18px;border-radius:20px;z-index:90}
+.sticky{position:sticky;bottom:0;background:#fff;border:1px solid #d9dfe7;border-radius:8px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#pv{position:fixed;inset:0;background:#5b6470;overflow:auto;z-index:60;display:none}#pv.on{display:block}#pvbar{position:sticky;top:0;background:#1d2733;color:#fff;padding:8px 16px;display:flex;gap:10px;align-items:center;z-index:2}
+.pg{background:#fff;width:210mm;min-height:297mm;margin:12px auto;padding:16mm 17mm;font-family:"DFKai-SB","BiauKai","標楷體","Noto Serif CJK TC",serif;font-size:13pt;color:#000;line-height:1.55;position:relative}
+.pg h1{font-size:20pt;text-align:center;margin:0 0 6mm;font-weight:700}.pg table{table-layout:fixed}.pg th,.pg td{border:1px solid #000;padding:2mm;background:none;color:#000;font-size:12pt;vertical-align:middle}.pg th{font-weight:400;text-align:center}.pg .c{text-align:center}.pg small{font-size:10pt}.pg p{margin:0 0 2.5mm}
+.pg.cover{padding:14mm}.pg.cover>div{border:3px double #000;min-height:255mm;padding:24mm 16mm}.pg.tight th,.pg.tight td{padding:.6mm 1.2mm;font-size:10pt;line-height:1.25}.pg.tight{padding:9mm 12mm}.pg.tight h1{font-size:16pt;margin-bottom:2mm}
+.pg.land{width:210mm}.pg .photo{height:98mm;padding:2mm}.pg .photo img{max-width:100%;max-height:94mm;display:block;margin:auto}
+@media(max-width:800px){.kpi,.steps{grid-template-columns:repeat(2,1fr)}main{padding:10px}.scroll{overflow-x:auto}}
+@media print{@page{size:A4;margin:0}body{background:#fff}body>*:not(#pv){display:none!important}#pv{position:static;display:block!important;background:#fff;overflow:visible}#pvbar{display:none}.pg{margin:0;break-after:page;width:210mm;min-height:0;height:296.5mm;overflow:hidden}.pg:last-child{break-after:auto}}
+</style></head><body>
+<header><h1>🧯 消防管理系統 <small id="ver"></small></h1><span class="pill" id="where" style="display:none"></span><span class="sp"></span><span id="hdr" class="row"></span></header>
+<div id="bars"></div><nav id="nav"></nav><main id="app"></main>
+<div id="pv"><div id="pvbar"><b>列印預覽</b><span id="pvn"></span><span class="sp"></span><button class="btn" data-a="print">🖨 列印／存成 PDF</button><button class="btn o" data-a="pvclose">關閉</button></div><div id="pvb"></div></div>
+<script>
+const APPVER='v0.1.0';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const nowIso=()=>new Date().toISOString();
+const isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const addD=(s,n)=>{const[a,b,c]=s.split('-').map(Number);return ymd(new Date(a,b-1,c+n))};
+const addY=(s,n)=>{const[a,b,c]=s.split('-').map(Number);const d=new Date(a+n,b-1,c);if(d.getMonth()!==b-1)d.setDate(0);return ymd(d)};
+const eom=(y,m)=>ymd(new Date(y,m,0));
+const diffD=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const roc=s=>isD(s)?(+s.slice(0,4)-1911)+' 年 '+s.slice(5,7)+' 月 '+s.slice(8)+' 日':'　　 年　　月　　日';
+const rocS=s=>isD(s)?(+s.slice(0,4)-1911)+'/'+s.slice(5,7)+'/'+s.slice(8):'未定';
+const WD='日一二三四五六';const wd=s=>isD(s)?WD[new Date(s+'T00:00').getDay()]:'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const halfName=h=>(+h.slice(0,4)-1911)+' 年度'+(h.endsWith('H1')?'上':'下')+'半年';
+const halfOf=d=>d.slice(0,4)+(+d.slice(5,7)<=6?'-H1':'-H2');
+const halfEnd=h=>h.slice(0,4)+(h.endsWith('H1')?'-06-30':'-12-31');
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+function withTimeout(p,ms,l){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error((l||'操作')+'逾時（'+ms/1000+' 秒）')),ms))])}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const adminHash=pw=>sha('svc-portal:'+pw),pinHash=p=>sha('fsd:pin:'+p);
+const IDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{const r=indexedDB.open('fire85',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+ async get(k){const d=await this.open();return new Promise(res=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(undefined)})},
+ async set(k,v){const d=await this.open();return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}};
+/* 讀檔三種狀況：missing 確定不存在／bad 在但壞掉／ok */
+const isMissing=e=>e&&(e.name==='NotFoundError'||e.name==='TypeMismatchError');
+async function readJSON(dir,name,app){let fh;
+ try{fh=await withTimeout(dir.getFileHandle(name),8000,'讀取 '+name)}catch(e){return isMissing(e)?{state:'missing'}:{state:'bad',err:e.message||String(e)}}
+ try{const f=await withTimeout(fh.getFile(),8000,'讀取 '+name);if(!f.size)return{state:'bad',err:'0 KB 空檔'};
+  let d;try{d=JSON.parse((await withTimeout(f.text(),8000,'讀取 '+name)).replace(/^\uFEFF/,''))}catch(e){return{state:'bad',err:'內容不完整或格式錯誤'}}
+  if(!d||typeof d!=='object'||(app&&d.app!==app))return{state:'bad',err:'不是本系統的檔案'};
+  return{state:'ok',data:d}}catch(e){return{state:'bad',err:e.message||String(e)}}}
+async function writeFile(dir,name,data){const h=await dir.getFileHandle(name,{create:true});const w=await h.createWritable();await w.write(data);await w.close()}
+const writeJSON=(d,n,o)=>writeFile(d,n,new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+async function subdir(dir,name,create){try{return await dir.getDirectoryHandle(name,create?{create:true}:undefined)}catch(e){if(isMissing(e)&&!create)return null;throw e}}
+
+/* ---------- 內建範本（不含任何真實姓名） ---------- */
+const BANS=['指揮班','通報班','滅火班','避難引導班','安全防護','緊急救護'];
+const RULES=[
+ {id:'evac',name:'防火避難設施自行檢查',months:[1,2,3,4,5,6,7,8,9,10,11,12],lead:10,cat:'每月',mod:'check:evac',law:'r5',note:'每月至少 1 次；缺失要報告管理權人立即改善。'},
+ {id:'equip',name:'消防安全設備自行檢查',months:[1,2,3,4,5,6,7,8,9,10,11,12],lead:10,cat:'每月',mod:'check:equip',law:'plan',note:'防護計畫規定每月 1 次。'},
+ {id:'daily',name:'每日火源／用電紙本檢查表回收歸檔',months:[1,2,3,4,5,6,7,8,9,10,11,12],next:5,lead:5,cat:'每月',law:'plan',note:'現場每日下班時填紙本；次月 5 日前收回、掃描歸檔，並印下個月的表。'},
+ {id:'comm',name:'防火管理委員會',months:[4,11],lead:20,cat:'每半年',law:'plan',note:'防護計畫規定每年 4 月、11 月召開。'},
+ {id:'edu',name:'員工防災教育訓練',months:[4,11],lead:20,cat:'每半年',law:'plan',note:'正式員工每年 2 次以上（4 月、11 月），由防火管理人實施。'},
+ {id:'insp1',name:'委託消防設備師（士）檢修',months:[10],lead:30,cat:'每年',law:'insp',note:'11 月底前要申報完成，10 月就要約好廠商和檢修日。'},
+ {id:'insp2',name:'消防安全設備檢修申報',months:[11],lead:30,cat:'每年',law:'insp',note:'檢修完成後 15 日內申報，最晚 11 月底。申報後把報告書放進文件庫。'},
+ {id:'lawchk',name:'法規查核（看有沒有修法）',months:[1,7],lead:15,cat:'每半年',law:'',note:'到「法規」頁逐條開官方連結，確認修正日期，按「已查核」。'}];
+const EVAC=['安全門（防火門）自動關閉器動作正常','樓梯未使用易燃材料裝修','安全門、樓梯、走廊、通道無堆積妨礙避難逃生之物品','安全門無障礙物並保持關閉','安全門保持關閉不上鎖','樓梯間未堆積雜物','避難通道有確保必要之寬度','避難逃生路線圖依規定設在明顯處所'];
+const EQUIP=[['滅火器','放在固定且便於取用的明顯場所；插梢、噴嘴無損傷；壓力在有效範圍內；周圍無雜物'],['室內消防栓','箱門關閉、水帶及瞄子數量正確且無損傷；紅色幫浦表示燈明亮；周圍無雜物'],['自動撒水設備','無新設隔間、棚架擋住撒水；撒水頭無變形漏水；送水口可操作；制水閥開啟且有標識'],['火警自動警報設備','受信總機電壓正常或電源燈明亮；探測器無變形、損壞'],['火警發信機','保護板無破損；周圍無雜物'],['緊急廣播設備','實際播放測試正常'],['避難器具','標識清楚；器具與零件無變形；周圍及下降空間無障礙'],['標示設備','無裝修遮蔽；無脫落、損傷；燈具光源明亮不閃爍']];
+const COURSE=[{t:'廠區環境介紹及自衛消防編組演練勤前教育',a:'13:30',b:'15:00'},{t:'滅火訓練／通報訓練／避難訓練',a:'15:15',b:'16:30'},{t:'自衛消防編組演練',a:'16:40',b:'17:00'},{t:'課後檢討與講評',a:'17:00',b:'17:30'}];
+const PHOTOS=['通報班訓練','避難引導班訓練','滅火班訓練','自衛消防編組演練'];
+const EVT=[['施工（增建、改建、修建、室內裝修）','施工中消防防護計畫報請備查','開工日',-3,'施行細則第 6 條：施工 3 日前報請備查。'],['防火管理人異動','防火管理人異動報請備查','遴用／異動日',15,'消防法第 13 條：次日起 15 日內。防護計畫自訂 3 日內，建議照較早的辦。'],['消防防護計畫變更','消防防護計畫變更提報','變更日',3,'防護計畫自訂 3 日內提報。'],['新進人員防災教育','新進人員防災教育（採用時 1 次）','到職日',7,'防護計畫規定採用時 1 次；7 天是系統預設，可以改。'],['其他','','日期',0,'']];
+const MOJ='https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=';
+const LAWS=[
+ {id:'a9',t:'消防法 第 9 條',v:'113/11/29 修正',s:'消防安全設備要定期檢修。管理權人依場所類型，委託檢修專業機構、消防設備師或消防設備士辦理；檢修與申報的細節另定辦法。',use:'委託檢修、檢修申報',u:MOJ+'D0120001'},
+ {id:'a13',t:'消防法 第 13 條',v:'113/11/29 修正',s:'一定規模以上建築物，管理權人要遴用防火管理人、訂定消防防護計畫並報備查。防火管理人遴用次日起 15 日內報備查，異動亦同。防火管理人須為管理或監督層次、受訓領有合格證書，並定期複訓。',use:'防火管理人異動、計畫變更、複訓',u:MOJ+'D0120001'},
+ {id:'a38',t:'消防法 第 38 條（檢修罰則）',v:'113/11/29 修正',s:'管理權人未依規定定期檢修：1 萬元以上 5 萬元以下罰鍰，並通知限期改善；屆期未改善可按次處罰。',use:'檢修申報',u:MOJ+'D0120001'},
+ {id:'a40',t:'消防法 第 40 條（防火管理罰則）',v:'113/11/29 修正',s:'營業使用場所未遴用防火管理人訂定計畫，或未訂施工中計畫：2 萬元以上 30 萬元以下。發生火災時未依計畫執行防火管理業務，也是 2 萬元以上 30 萬元以下。部分缺失限期未改善：2 萬元以上 10 萬元以下。',use:'全部防火管理工作',u:MOJ+'D0120001'},
+ {id:'r5',t:'消防法施行細則 第 5 條',v:'113/01/22 修正',s:'消防防護計畫的內容。員工 10 人以上至少編滅火、通報、避難引導班；50 人以上增編安全防護班、救護班。防火避難設施每月至少自行檢查 1 次。滅火、通報、避難訓練每半年至少 1 次、每次不少於 4 小時，並事先通報主管機關。',use:'每半年訓練、每月檢查、編組',u:MOJ+'D0120002',w:'公司舊表單寫的「第 15 條」是修正前的條號，現在是第 5 條。條文只寫「事先通報」；「10 日前」來自提報表上的說明。'},
+ {id:'r6',t:'消防法施行細則 第 6 條',v:'113/01/22 修正',s:'增建、改建、修建、室內裝修施工時，要另訂施工中消防防護計畫，並於施工 3 日前報請備查。',use:'施工事項',u:MOJ+'D0120002'},
+ {id:'insp',t:'消防安全設備檢修及申報辦法 附表一',v:'112/03/01 修正',s:'丁類場所每年檢修 1 次，每年 11 月底前申報。檢修與申報要在同一年度；檢修時間距前次申報期限不得少於 6 個月。',use:'委託檢修、檢修申報',u:'https://gazette2.nat.gov.tw/EG_FileManager/eguploadpub/eg029037/ch02/type1/gov10/num2/images/Eg01.pdf',w:'「檢修完成後 15 日內申報」依公司防護計畫；申報期限以本表為準。'},
+ {id:'scale',t:'公告：一定規模以上之建築物',v:'114/09/16 公告，115/01/01 生效',s:'第 11 款：總樓地板面積 500 平方公尺以上，而且員工 30 人以上的高、中、低度危險工作場所、倉庫或機關（構），要實施防火管理。',use:'判斷公司是否適用',u:'https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg031176/ch02/type1/gov10/num1/Eg.pdf'},
+ {id:'mgr',t:'防火管理人訓練與專業機構登錄及管理辦法 第 3～5 條',v:'以官方網站為準',s:'初訓不少於 12 小時、複訓不少於 6 小時；自初訓結束日起，每 3 年至少複訓 1 次。',use:'防火管理人複訓',u:'https://www.fpa119.org/fire-safety-commercial/required-places-fire-manager/',w:'這條的重點取自協會整理的網頁，還沒有對過官方條文；下次法規查核時請確認。'},
+ {id:'hc',t:'新竹縣政府：自衛消防編組申請',v:'縣府線上申辦頁',s:'可線上申報，選場所轄區分隊；頁面有「自衛消防編組訓練成果」表單可下載。湖口分隊 03-5992454。',use:'訓練提報、成果申報',u:'https://eservices.hsinchu.gov.tw/ApplyCase/CaseInfo/88?PSN=373'},
+ {id:'plan',t:'公司消防防護計畫',v:'115 年版',s:'每月檢查消防設備、4／11 月開委員會和做防災教育、訓練 10 日前提報，這些期限是公司計畫自己訂的。報備查後就要照做，要改就要變更計畫。',use:'每月、每半年固定工作',u:''}];
+const LAWV='2026-12-23';
+
+const DEFSET=()=>({app:'fire-settings',v:1,site:{name:'',addr:'',tel:'',owner:'',fire:'',branch:'',branchTel:'',room:''},mgr:{name:'',title:'',cert:'',trained:''},startDate:today().slice(0,8)+'01',
+ roster:[],planRoster:[],planDate:'',zones:[{id:'z1',name:'全區',who:''}],equipOff:[],contacts:[],gear:[],laws:[],lawChecked:{},ruleEdit:{},reviewDays:10,resultDays:14,noticeDays:10,issueDays:14,updatedAt:'',updatedBy:''});
+const S={root:null,perm:'',loading:false,err:'',set:null,setState:'',shared:null,bad:[],recs:{},who:null,view:'home',year:new Date().getFullYear(),ed:null,edKind:'',dirty:false,sel:'',q:'',ck:'evac',cm:''};
+const recs=t=>Object.values(S.recs).filter(r=>r.type===t&&!r.deleted);
+const isAdmin=()=>!!(S.who&&S.who.admin);
+const canW=()=>S.who&&S.root&&S.perm==='ok'&&S.setState==='ok';
+const allLaws=()=>[...LAWS,...(S.set.laws||[]).map(x=>({...x,own:true}))];
+
+/* ---------- 資料夾與登入 ---------- */
+async function pick(){if(!window.showDirectoryPicker){alert('這個瀏覽器不支援選擇資料夾，請用 Edge 或 Chrome。');return}
+ try{const h=await window.showDirectoryPicker({id:'fire85',mode:'read'});await IDB.set('root',h);await useRoot(h,true)}catch(e){if(e.name!=='AbortError'){S.err='選資料夾失敗：'+e.message;render()}}}
+async function useRoot(h,ask){S.root=h;S.err='';
+ try{let p=await withTimeout(h.queryPermission({mode:'read'}),6000,'權限查詢');if(p!=='granted'&&ask)p=await withTimeout(h.requestPermission({mode:'read'}),30000,'要求授權');
+  if(p!=='granted'){S.perm='need';render();return}S.perm='ok';await loadAll()}catch(e){S.perm='need';S.err=e.message;render()}}
+async function ensureW(){let p=await withTimeout(S.root.queryPermission({mode:'readwrite'}),6000,'權限查詢');if(p!=='granted')p=await withTimeout(S.root.requestPermission({mode:'readwrite'}),30000,'要求寫入授權');if(p!=='granted')throw new Error('沒有寫入權限')}
+async function loadAll(){S.loading=true;S.bad=[];render();
+ try{
+  const st=await readJSON(S.root,'settings.json','fire-settings');S.setState=st.state;
+  S.set=Object.assign(DEFSET(),st.state==='ok'?st.data:{});if(st.state==='bad')S.bad.push(['settings.json',st.err]);
+  S.shared=null;const sh=await readJSON(S.root,'_共用設定.json','shared-settings');
+  if(sh.state==='ok')S.shared=sh.data;else{if(sh.state==='bad')S.bad.push(['_共用設定.json',sh.err]);
+   const fh=await IDB.get('sharedFile');if(fh)try{if(await withTimeout(fh.queryPermission({mode:'read'}),6000,'權限查詢')==='granted'){const j=JSON.parse((await(await withTimeout(fh.getFile(),8000,'讀取共用設定')).text()).replace(/^\uFEFF/,''));if(j.app==='shared-settings')S.shared=j}}catch(e){}}
+  const out={};const rd=await subdir(S.root,'records',false);
+  if(rd)for await(const[n,h]of rd.entries()){if(h.kind!=='file'||!/\.json$/i.test(n))continue;
+   const r=await readJSON(rd,n,'fire-rec');if(r.state!=='ok'){S.bad.push(['records/'+n,r.err||'讀不到']);continue}
+   if(r.data.id+'.json'!==n){S.bad.push(['records/'+n,'檔名與內容不符，可能是 OneDrive 衝突副本，已略過']);continue}out[r.data.id]=r.data}
+  S.recs=out;checkWho();
+ }catch(e){S.err='讀取資料夾失敗：'+e.message;S.setState='bad'}
+ S.loading=false;render()}
+/* 重新整理後，用最新共用設定再查一次身分 */
+function checkWho(){let w=null;try{w=JSON.parse(sessionStorage.getItem('fire_who')||'null')}catch(e){}
+ S.who=null;if(!w||!S.shared)return;
+ if(w.h===S.shared.adminHash&&w.h)S.who={name:'管理者',admin:true,h:w.h};
+ else{const p=(S.shared.people||[]).find(x=>x.name===w.name&&x.active!==false&&x.pin&&x.pin===w.h);if(p)S.who={name:p.name,admin:false,h:p.pin}}}
+async function getShared(){if(S.shared)return true;
+ const ok=await dialog('<h3>選擇共用設定檔</h3><p>第一次使用要指定入口網站的共用設定檔，才能驗證密碼：</p><p><b>Service System → 01_共用設定 → 共用設定.json</b></p><p class="hint">只讀取，不會修改。這台電腦選一次就會記住。</p>',()=>true,'選擇檔案');if(!ok)return false;
+ try{const[fh]=await window.showOpenFilePicker({types:[{description:'共用設定',accept:{'application/json':['.json']}}]});const j=JSON.parse((await(await fh.getFile()).text()).replace(/^\uFEFF/,''));
+  if(j.app!=='shared-settings'||!j.adminHash){alert('這個檔案不是入口網站的共用設定.json。');return false}S.shared=j;await IDB.set('sharedFile',fh);return true}catch(e){if(e.name!=='AbortError')alert('讀取失敗：'+e.message);return false}}
+async function login(){if(!await getShared())return;
+ const ppl=(S.shared.people||[]).filter(p=>p.active!==false&&p.pin);
+ const r=await dialog(`<h3>登入</h3><label class="f">身分<select id="lw"><option value="">管理者（防火管理人）</option>${ppl.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select></label><label class="f"><span id="lt">管理密碼或個人 PIN</span><input id="lp" type="password" autocomplete="current-password"></label><p class="hint">管理者用入口網站的管理密碼，可以修改全部。其他人用個人 PIN，只能填每月檢查。</p>`,async m=>{
+  const n=m.querySelector('#lw').value,v=m.querySelector('#lp').value;let w=null;
+  if(!n){const h=await adminHash(v);if(h===S.shared.adminHash)w={name:'管理者',admin:true,h}}
+  else{const h=await pinHash(v),p=ppl.find(x=>x.name===n);if(p&&p.pin===h)w={name:n,admin:false,h}}
+  if(!w){m.querySelector('#lp').value='';m.querySelector('#lt').textContent='密碼或 PIN 錯誤，請重新輸入';return false}return w},'登入');
+ if(r){S.who=r;sessionStorage.setItem('fire_who',JSON.stringify({name:r.name,h:r.h}));render()}}
+
+/* ---------- 寫入（寫之前先比對是不是別人改過） ---------- */
+async function saveRec(r){if(!canW())throw new Error('目前不能修改（未登入或設定檔異常）');if(!isAdmin()&&r.type!=='check')throw new Error('只有管理者可以修改');
+ await ensureW();const d=await subdir(S.root,'records',true),n=r.id+'.json',old=await readJSON(d,n,'fire-rec');
+ if(old.state==='bad')throw new Error(n+' 讀不到或壞掉，為了保護資料不覆蓋');
+ if((old.state==='ok'?old.data.updatedAt:'')!==(r.updatedAt||''))throw new Error('這筆資料剛被其他電腦改過。請先按「⟳」重新讀取再修改');
+ const x=clone(r);x.app='fire-rec';x.updatedAt=nowIso();x.updatedBy=S.who.name;await writeJSON(d,n,x);S.recs[x.id]=x;await writeStatus();return x}
+async function saveSet(s){if(!isAdmin()||!['ok','missing'].includes(S.setState))throw new Error('目前不能修改設定');await ensureW();
+ const old=await readJSON(S.root,'settings.json','fire-settings');if(old.state==='bad')throw new Error('settings.json 讀不到或壞掉，為了保護資料不覆蓋');
+ if((old.state==='ok'?old.data.updatedAt:'')!==(s.updatedAt||''))throw new Error('設定剛被其他電腦改過。請先按「⟳」重新讀取再修改');
+ const x=clone(s);x.app='fire-settings';x.updatedAt=nowIso();x.updatedBy=S.who.name;await writeJSON(S.root,'settings.json',x);S.set=Object.assign(DEFSET(),x);S.setState='ok';await writeStatus()}
+/* 給入口網站讀的摘要：只有工作名稱和期限，沒有姓名、電話 */
+async function writeStatus(){const t=today();try{const L=tasks(addD(t,400)).filter(x=>!x.done).map(x=>({n:x.pub||x.name,d:x.due,l:x.lead}));
+ await writeJSON(S.root,'fire_status.json',{app:'fire-status',v:1,at:nowIso(),items:L})}catch(e){toast('入口網站摘要沒有更新：'+e.message)}}
+async function guard(fn){try{const r=await fn();return r===undefined?true:r}catch(e){alert('沒有存檔：'+e.message);return false}}
+async function saveFile(id,file,name){await ensureW();const d=await subdir(await subdir(S.root,'files',true),id,true);let n=(name||file.name||'檔案').replace(/[\\/:*?"<>|#%&]+/g,'_').slice(-90);
+ if(!name){const m=n.match(/^(.*?)(\.[^.]*)?$/);let i=1,t=n;for(;;){try{await d.getFileHandle(t);t=m[1]+'_'+(++i)+(m[2]||'')}catch(e){if(isMissing(e))break;throw e}}n=t}
+ await writeFile(d,n,file);return n}
+async function getFile(id,n){const d=await subdir(await subdir(S.root,'files'),id);return(await d.getFileHandle(n)).getFile()}
+const IMG={};async function hydrate(el){for(const i of el.querySelectorAll('img[data-f]')){const k=i.dataset.d+'/'+i.dataset.f;try{IMG[k]=IMG[k]||URL.createObjectURL(await getFile(i.dataset.d,i.dataset.f));i.src=IMG[k];await i.decode().catch(()=>{})}catch(e){i.alt='找不到照片'}}}
+async function shrink(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+function dialog(html,onOk,ok){return new Promise(res=>{const m=document.createElement('div');m.className='mask';m.innerHTML=`<div class="dlg">${html}<div class="row"><button class="btn o" data-x="c">取消</button><button class="btn" data-x="ok">${esc(ok||'確定')}</button></div></div>`;document.body.appendChild(m);const f=m.querySelector('input,select,textarea');if(f)f.focus();
+ const go=async()=>{const v=await onOk(m);if(v!==false&&v!==undefined){m.remove();res(v)}};
+ m.addEventListener('keydown',e=>{if(e.key==='Escape'){m.remove();res(null)}if(e.key==='Enter'&&!e.isComposing&&e.target.tagName==='INPUT'){e.preventDefault();go()}});
+ m.addEventListener('click',e=>{const x=e.target.dataset.x;if(x==='c'){m.remove();res(null)}if(x==='ok')go()})})}
+const pickFiles=(accept,multi)=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';i.multiple=!!multi;i.onchange=()=>res([...i.files]);i.click()});
+
+/* ---------- 工作與期限 ---------- */
+const rules=()=>RULES.map(r=>({...r,...(S.set.ruleEdit[r.id]||{})})).filter(r=>!r.off);
+const chkId=(k,ym,z)=>`chk_${k}_${ym}_${z}`;
+const STG=[['notice','訓練前提報'],['drill','實施訓練'],['review','檢討會議'],['result','送訓練成果']];
+function stageDue(t,k){if(!isD(t.date))return k==='notice'?addD(halfEnd(t.half),-30):halfEnd(t.half);const s=S.set;return k==='notice'?addD(t.date,-s.noticeDays):k==='drill'?t.date:k==='review'?addD(t.date,+s.reviewDays):addD(t.date,+s.resultDays)}
+function issuesOf(c){return Object.entries(c.res||{}).filter(([,v])=>v&&v.r==='X').map(([i,v])=>({c,i,v}))}
+function tasks(to,from){const s=S.set,L=[],a=from||s.startDate;const st=s.startDate>a?s.startDate:a;
+ const push=x=>{x.lead=+x.lead||0;L.push(x)};
+ let y=+st.slice(0,4),m=+st.slice(5,7)-1;if(m<1){m=12;y--}
+ for(;`${y}-${pad(m)}`<=to.slice(0,7);m===12?(m=1,y++):m++){const ym=y+'-'+pad(m);
+  for(const r of rules()){if(!r.months.includes(m))continue;const due=r.next?addD(eom(y,m),+r.next):eom(y,m);if(due<st||due>to||eom(y,m)<s.startDate)continue;
+   const key=r.id+'_'+ym,x={key,name:r.name+(r.cat==='每月'?`（${+ym.slice(5)} 月）`:''),due,lead:r.lead,cat:r.cat,law:r.law,note:r.note};
+   if(r.mod){const k=r.mod.slice(6),z=s.zones.filter(q=>S.recs[chkId(k,ym,q.id)]);x.go={v:'check',ck:k,cm:ym};x.done=s.zones.length>0&&z.length>=s.zones.length;x.sub=`${z.length}/${s.zones.length} 區`}
+   else{const d=S.recs['done_'+key];x.done=!!(d&&!d.deleted);x.rec=x.done?d:null}push(x)}}
+ for(let q=+st.slice(0,4);q<=+to.slice(0,4);q++)for(const h of[q+'-H1',q+'-H2']){const e=halfEnd(h);if(e<s.startDate)continue;const t=recs('train').find(x=>x.half===h);
+  if(!t){for(const[k,n,d,l]of[['plan','排定訓練日期',addD(e,-30),30],['drill','實施訓練',e,30]])if(d>=st&&d<=to)push({key:'tr_'+k+'_'+h,name:halfName(h)+n,due:d,lead:l,cat:'每半年',law:'r5',go:{v:'train',half:h},done:false})}
+  else for(const[k,n]of STG){const d=stageDue(t,k);if((!isD(t.date)&&(k==='review'||k==='result'))||d>to)continue;const dn=!!(t.stages&&t.stages[k]);if(dn&&d<st)continue;push({key:'tr_'+k+'_'+h,name:halfName(h)+n,due:d,lead:k==='notice'?20:14,cat:'每半年',law:'r5',go:{v:'train',id:t.id},done:dn,sub:k==='notice'&&!isD(t.date)?'還沒排日期':''})}}
+ if(isD(s.mgr.trained)){const d=addY(s.mgr.trained,3);if(d>=st&&d<=to)push({key:'retrain',name:'防火管理人複訓',due:d,lead:180,cat:'每 3 年',law:'mgr',note:'完成後到「設定」更新最近一次受訓日期。',go:{v:'set'},done:false})}
+ for(const e of recs('event')){if(e.due>to||(e.done&&e.due<st))continue;push({key:e.id,name:e.title,pub:e.kind==='其他'?'其他消防事項':e.kind,due:e.due,lead:e.lead,cat:'事項',note:e.note,done:!!e.done,ev:e})}
+ for(const c of recs('check'))for(const q of issuesOf(c)){const due=addD(c.date,+s.issueDays);if(due>to||(q.v.fix&&due<st))continue;push({key:c.id+'#'+q.i,name:'缺失改善：'+(q.v.n||q.i),pub:'檢查缺失改善',due,lead:99,cat:'缺失',note:q.v.note||'',go:{v:'check',ck:c.kind,cm:c.ym},done:!!q.v.fix})}
+ return L.sort((p,q)=>p.due<q.due?-1:p.due>q.due?1:0)}
+const col=x=>x.done?'g':x.due<today()?'r':diffD(today(),x.due)<=x.lead?'y':'';
+const colTxt=x=>{if(x.done)return'已完成';const n=diffD(today(),x.due);return n<0?`逾期 ${-n} 天`:n===0?'今天到期':`剩 ${n} 天`};
+/* ---------- 畫面 ---------- */
+const VIEWS=[['home','首頁'],['cal','年度行事曆'],['train','訓練'],['check','檢查表'],['roster','編組與人員'],['law','法規'],['doc','文件庫'],['set','設定']];
+const dis=()=>isAdmin()&&S.setState==='ok'?'':'disabled';
+const inp=(p,v,a='')=>`<input class="w" data-p="${esc(p)}" value="${esc(v)}" ${a} ${dis()}>`;
+const txa=(p,v,a='')=>`<textarea data-p="${esc(p)}" ${a} ${dis()}>${esc(v)}</textarea>`;
+const F=(l,h)=>`<label class="f">${l}${h}</label>`;
+const zoneName=id=>(S.set.zones.find(z=>z.id===id)||{name:id}).name;
+const lawLink=id=>{const l=allLaws().find(x=>x.id===id);return l?`<button class="btn o s" data-a="golaw" data-id="${esc(id)}">${esc(l.t)}</button>`:''};
+function render(){$('#ver').textContent=APPVER;const w=$('#where');w.style.display=S.root&&S.perm==='ok'?'':'none';if(S.root)w.textContent='📁 '+S.root.name;
+ $('#hdr').innerHTML=S.root&&S.perm==='ok'?`${S.who?`<button class="pill" data-a="logout">👤 ${esc(S.who.name)}・登出</button>`:'<button class="pill" data-a="login">🔑 登入</button>'}<button class="pill" data-a="reload" title="重新讀取">⟳</button><button class="pill" data-a="pick">📁 換資料夾</button>`:'';
+ let b='';if(S.err)b+=`<div class="bar err">${esc(S.err)}</div>`;
+ if(S.bad.length)b+=`<div class="bar err">⚠ 有 ${S.bad.length} 個檔案讀不到。${S.setState==='bad'?'<b>設定檔異常，系統已鎖定不寫入。</b>':''}<details><summary>檔名與還原步驟</summary><ul>${S.bad.map(x=>`<li>${esc(x[0])}：${esc(x[1])}</li>`).join('')}</ul>先等 5 分鐘再按「⟳」（可能是 OneDrive 還在同步）。還是一樣：到 SharePoint 網頁找到該檔 →「…」→「版本歷程記錄」→ 還原上一個正常版本。不要刪除壞掉的檔案。</details></div>`;
+ $('#bars').innerHTML=b;const a=$('#app');const ready=S.root&&S.perm==='ok'&&!S.loading&&S.setState==='ok';
+ $('#nav').innerHTML=ready?VIEWS.map(([k,n])=>`<button data-a="go" data-v="${k}" class="${S.view===k?'on':''}">${n}</button>`).join(''):'';
+ if(S.loading){a.innerHTML='<div class="card">讀取中…</div>';return}
+ if(!S.root||S.perm!=='ok'){a.innerHTML=`<div class="card"><h2>開始使用</h2>${S.root?`<p>上次的資料夾「${esc(S.root.name)}」需要重新授權。</p><button class="btn" data-a="regrant">授權讀取</button> `:'<p>請選擇 SharePoint 同步的資料夾：<b>Service System → 85_消防管理</b></p>'}<button class="btn ${S.root?'o':''}" data-a="pick">📁 選擇資料夾</button></div>`;return}
+ if(S.setState==='bad'){a.innerHTML='<div class="card">設定檔讀不到，請看上方的還原步驟。</div>';return}
+ if(S.setState==='missing'){a.innerHTML=`<div class="card"><h2>這個資料夾還沒有資料</h2><p>先用管理者登入，再匯入初始資料檔。</p><div class="row">${S.who?'':'<button class="btn" data-a="login">🔑 登入</button>'}<button class="btn" data-a="import" ${isAdmin()?'':'disabled'}>📥 匯入初始資料檔</button><button class="btn o" data-a="blank" ${isAdmin()?'':'disabled'}>從空白開始</button></div></div>`;return}
+ a.innerHTML=({home:vHome,cal:vCal,train:vTrain,check:vCheck,roster:vRoster,law:vLaw,doc:vDoc,set:vSet})[S.view]();hydrate(a)}
+
+function taskBtns(x){if(x.go)return `<button class="btn o s" data-a="goto" data-k="${esc(x.key)}">前往</button>`;
+ if(!isAdmin())return'';if(x.ev)return `<button class="btn s" data-a="evdone" data-id="${esc(x.ev.id)}">${x.done?'改回未完成':'完成'}</button> <button class="btn o s" data-a="evedit" data-id="${esc(x.ev.id)}">修改</button>`;
+ return x.done?`<button class="btn o s" data-a="undo" data-k="${esc(x.key)}">改回未完成</button>`:`<button class="btn s" data-a="done" data-k="${esc(x.key)}">完成</button>`}
+function vHome(){const t=today(),all=tasks(addD(t,1200)),op=all.filter(x=>!x.done),r=op.filter(x=>col(x)==='r'),y=op.filter(x=>col(x)==='y'),yr=tasks(t.slice(0,4)+'-12-31',t.slice(0,4)+'-01-01').filter(x=>x.cat!=='缺失'&&x.cat!=='事項'),nx=op.filter(x=>!col(x)).slice(0,6);
+ const row=x=>`<tr><td><span class="tag ${col(x)}">${colTxt(x)}</span></td><td style="white-space:nowrap">${esc(x.due)}（${wd(x.due)}）</td><td><b>${esc(x.name)}</b>${x.sub?` <span class="tag">${esc(x.sub)}</span>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</td><td style="white-space:nowrap">${taskBtns(x)}</td></tr>`;
+ const tb=(h,L,e)=>`<div class="card scroll"><h2>${h}</h2>${L.length?`<table>${L.map(row).join('')}</table>`:`<p class="hint">${e}</p>`}</div>`;const df=rosterDiff(S.set.roster);
+ return `<div class="kpi"><div class="r"><b>${r.length}</b>逾期</div><div class="y"><b>${y.length}</b>即將到期</div><div class="g"><b>${yr.filter(x=>x.done).length}／${yr.length}</b>${t.slice(0,4)} 年固定工作已完成</div><div><b>${op.filter(x=>x.cat==='缺失').length}</b>檢查缺失待改善</div></div>
+ ${df.length?`<div class="warn">⚠ 目前編組和報備查的防護計畫不同（${df.length} 處）。<button class="btn o s" data-a="go" data-v="roster">查看</button></div>`:''}
+ ${tb('要處理',[...r,...y],'目前沒有逾期或即將到期的工作。')}${tb('接下來',nx,'沒有排定的工作。')}
+ <div class="row"><button class="btn" data-a="evnew" ${dis()}>＋ 新增事項（施工、異動、新人…）</button><button class="btn o" data-a="printdaily">🖨 每日火源／用電檢查表</button></div>`}
+function vCal(){const y=S.year,L=tasks(y+'-12-31',y+'-01-01');return `<div class="row" style="margin-bottom:12px"><button class="btn o" data-a="yr" data-n="-1">◀</button><b style="font-size:20px">${y} 年（民國 ${y-1911} 年）</b><button class="btn o" data-a="yr" data-n="1">▶</button><span class="sp"></span><button class="btn" data-a="evnew" ${dis()}>＋ 新增事項</button></div>
+ <div class="cal">${Array.from({length:12},(_,i)=>{const ym=y+'-'+pad(i+1),q=L.filter(x=>x.due.startsWith(ym));return `<div class="card ${today().startsWith(ym)?'now':''}"><b>${i+1} 月</b>${q.length?q.map(x=>`<button class="ci" data-a="tinfo" data-k="${esc(x.key)}"><span class="dot ${col(x)}"></span><span>${+x.due.slice(8)} 日　${esc(x.name)}</span></button>`).join(''):'<div class="hint">沒有工作</div>'}</div>`}).join('')}</div>
+ <p class="hint">日期是最晚期限。紅＝逾期、黃＝即將到期、綠＝已完成、灰＝還沒到。系統從 ${esc(S.set.startDate)} 開始管理，之前的不列。</p>`}
+
+/* 訓練 */
+const mins=c=>{const f=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x||'');return m?m[1]*60+ +m[2]:NaN};return f(c.b)-f(c.a)};
+function hours(t){const m=t.course.map(mins).filter(x=>x>0);return m.reduce((a,b)=>a+b,0)}
+const hm=m=>Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':'');
+const joined=t=>[...t.roster,...t.extra].filter(x=>x.name&&x.in).length;
+function vTrain(){const L=recs('train').sort((a,b)=>a.half<b.half?1:-1);if(S.edKind==='train'&&S.ed)return vTrainEd(S.ed);
+ return `<div class="card scroll"><h2>自衛消防編組訓練</h2><p class="hint">每半年至少 1 次，每次不少於 4 小時。新增時會帶入目前編組和上次的課程表。</p><table><tr><th>期別</th><th>訓練日期</th><th>參加</th><th>進度</th><th></th></tr>${L.map(t=>`<tr><td><b>${esc(halfName(t.half))}</b></td><td>${rocS(t.date)}</td><td>${t.history?esc(t.count):joined(t)} 人</td><td>${STG.map(([k,n])=>`<span class="tag ${t.stages&&t.stages[k]?'g':t.history?'':'y'}">${t.stages&&t.stages[k]?'✓ ':''}${n}</span>`).join(' ')}</td><td><button class="btn o s" data-a="tropen" data-id="${esc(t.id)}">開啟</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">還沒有訓練紀錄</td></tr>'}</table><div style="margin-top:12px"><button class="btn" data-a="trnew" ${dis()}>＋ 新增訓練</button></div></div>`}
+function vTrainEd(t){const h=hours(t),df=rosterDiff(t.roster),st=t.stages||{};
+ const pr=[['notice','訓練計畫提報表'],['rep','成果提報表'],['cover','成果封面'],['course','課程表'],['sign','訓練簽到表'],['photo','成果照片'],['min','檢討會議紀錄'],['msign','會議簽到表']];
+ return `<div class="row" style="margin-bottom:10px"><button class="btn o" data-a="back">← 訓練清單</button><b style="font-size:20px">${esc(halfName(t.half))}訓練</b></div>
+ <div class="card"><h2>進度</h2><div class="steps">${STG.map(([k,n])=>{const d=st[k],due=isD(t.date)||k==='notice'?stageDue(t,k):'',x={done:!!d,due:due||'9999-12-31',lead:20};return `<div class="step ${t.history&&!d?'':col(x)}"><b>${n}</b><div class="hint">${d?'完成：'+esc(d.at)+(d.note?'<br>'+esc(d.note):''):due?`期限 ${esc(due)}（${t.history?'歷史紀錄':colTxt(x)}）`:'排定日期後計算'}</div><button class="btn ${d?'o':''} s" data-a="stage" data-k="${k}" ${dis()}>${d?'取消完成':'標示完成'}</button></div>`}).join('')}</div>
+ ${isD(t.date)&&!st.notice&&!t.history&&diffD(today(),t.date)<+S.set.noticeDays?`<div class="warn">⚠ 距離訓練日已不足 ${esc(S.set.noticeDays)} 天。請先電話聯絡 ${esc(S.set.site.branch)} ${esc(S.set.site.branchTel)}，確認補提報方式。</div>`:''}</div>
+ <div class="card"><h2>基本資料</h2><div class="grid">${F('訓練日期',inp('date',t.date,'type="date"'))}${F('前次訓練日期',inp('prev',t.prev,'type="date"'))}${F('種類',`<select data-p="kind" ${dis()}>${['白天人員之訓練','夜間人員之訓練','全體人員之訓練'].map(x=>`<option ${x===t.kind?'selected':''}>${x}</option>`).join('')}</select>`)}${F('派員指導',`<select data-p="guide" ${dis()}><option ${t.guide!=='要'?'selected':''}>不要</option><option ${t.guide==='要'?'selected':''}>要</option></select>`)}${F('消防車支援（輛，0＝不要）',inp('truck',t.truck,'type="number" min="0"'))}${F('預計參加人數（提報用）',inp('plan',t.plan,'type="number" min="0"'))}</div>${F('其他',inp('other',t.other))}</div>
+ <div class="card scroll"><h2>課程表</h2><table><tr><th>課程內容</th><th style="width:130px">開始</th><th style="width:130px">結束</th><th>備考</th><th></th></tr>${t.course.map((c,i)=>`<tr><td>${inp(`course.${i}.t`,c.t)}</td><td>${inp(`course.${i}.a`,c.a,'type="time" data-re="1"')}</td><td>${inp(`course.${i}.b`,c.b,'type="time" data-re="1"')}</td><td>${inp(`course.${i}.n`,c.n)}</td><td><button class="btn o s" data-a="rowdel" data-l="course" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><button class="btn o s" data-a="rowadd" data-l="course" ${dis()}>＋ 加一節</button>
+ <div class="${h<240?'warn':'hint'}">課程合計 ${hm(h)}（不含休息）。${h<240?'⚠ 不足 4 小時。法規是每次不得少於 4 小時，請加長課程，或先問分隊休息時間能不能計入。':''}</div></div>
+ <div class="card scroll"><h2>參加人員（出席 ${joined(t)} 人）</h2>${df.length?`<div class="warn">和報備查的防護計畫編組不同：${df.map(esc).join('；')}。簽到表會自動勾「於本次辦理人員異動」。</div>`:''}<table><tr><th>班別</th><th>職務</th><th>姓名</th><th>備註</th><th>出席</th></tr>${t.roster.map((p,i)=>`<tr><td>${esc(p.ban)}</td><td>${esc(p.role)}</td><td>${esc(p.name)}</td><td>${inp(`roster.${i}.note`,p.note)}</td><td><input type="checkbox" data-p="roster.${i}.in" data-re="1" ${p.in?'checked':''} ${dis()}></td></tr>`).join('')}${t.extra.map((p,i)=>`<tr><td colspan="2">其他參加人員</td><td>${inp(`extra.${i}.name`,p.name)}</td><td>${inp(`extra.${i}.note`,p.note)}</td><td><input type="checkbox" data-p="extra.${i}.in" data-re="1" ${p.in?'checked':''} ${dis()}> <button class="btn o s" data-a="rowdel" data-l="extra" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><div class="row" style="margin-top:8px"><button class="btn o s" data-a="rowadd" data-l="extra" ${dis()}>＋ 加其他人員</button><button class="btn o s" data-a="trroster" ${dis()}>重新帶入目前編組</button><button class="btn o s" data-a="allin" ${dis()}>全部出席</button></div></div>
+ <div class="card"><h2>成果照片</h2><div class="ph">${t.photos.map((p,i)=>`<div>${p.f?`<img data-d="${esc(t.id)}" data-f="${esc(p.f)}" alt="${esc(p.t)}">`:'<div class="hint" style="height:165px;display:grid;place-items:center;background:#f1f4f8">還沒有照片</div>'}<div style="margin:6px 0">${inp(`photos.${i}.t`,p.t)}</div><button class="btn o s" data-a="photo" data-i="${i}" ${dis()}>${p.f?'換照片':'選照片'}</button> <button class="btn o s" data-a="rowdel" data-l="photos" data-i="${i}" ${dis()}>移除</button></div>`).join('')}</div><button class="btn o s" style="margin-top:8px" data-a="rowadd" data-l="photos" ${dis()}>＋ 加一格</button></div>
+ <div class="card"><h2>檢討會議紀錄</h2><p class="hint">請寫這次實際發生的事，不要照抄上次。</p><div class="grid">${F('會議日期',inp('min.date',t.min.date,'type="date"'))}${F('時間',inp('min.time',t.min.time,'type="time"'))}${F('地點',inp('min.place',t.min.place))}${F('主席',inp('min.chair',t.min.chair))}${F('記錄',inp('min.rec',t.min.rec))}</div>
+ ${F('主席致詞',txa('min.open',t.min.open,'placeholder="演練整體狀況、這次和上次不同的地方"'))}${F('滅火班指導員發言',txa('min.fire',t.min.fire,'placeholder="誰操作了什麼、動作是否正確、花了多久"'))}${F('通報班指導員發言',txa('min.call',t.min.call,'placeholder="受信總機、廣播、119 通報演練狀況"'))}${F('避難引導班指導員發言',txa('min.evac',t.min.evac,'placeholder="站點、清點人數、集合點狀況"'))}
+ <div class="grid">${F('檢討：動態演練應變行動',txa('min.d1',t.min.d1))}${F('檢討：消防防護計畫',txa('min.d2',t.min.d2))}${F('檢討：強化火災預防事項',txa('min.d3',t.min.d3))}${F('檢討：其他',txa('min.d4',t.min.d4))}</div>${F('臨時動議',txa('min.ex',t.min.ex))}</div>
+ ${filesCard(t)}
+ <div class="card"><h2>列印</h2><p class="hint">列印後用印、簽名，連同一份副本送分隊；核章後掃描放到上面的附件。</p><div class="row">${pr.map(([k,n])=>`<button class="btn o" data-a="pr" data-k="${k}">${n}</button>`).join('')}<button class="btn" data-a="pr" data-k="set">整份成果（封面～照片）</button></div></div>
+ <div class="sticky"><button class="btn" data-a="save" ${dis()}>💾 儲存</button><span id="dirty" class="hint">${S.dirty?'● 尚未儲存':''}</span><span class="sp"></span><button class="btn o s" data-a="trdel" ${dis()}>刪除這筆訓練</button></div>`}
+function filesCard(r){return `<div class="card"><h2>附件</h2>${(r.files||[]).map((f,i)=>`<div class="row" style="margin-bottom:4px"><button class="btn o s" data-a="fopen" data-d="${esc(r.id)}" data-f="${esc(f)}">📄 ${esc(f)}</button><button class="btn o s" data-a="rowdel" data-l="files" data-i="${i}" ${dis()}>移除</button></div>`).join('')||'<p class="hint">例：分隊核章後的提報表掃描檔。</p>'}<button class="btn o s" data-a="fadd" ${dis()}>＋ 加附件</button></div>`}
+
+/* 檢查 */
+const itemsOf=k=>k==='evac'?EVAC.map(x=>[x,'']):EQUIP.filter(x=>!(S.set.equipOff||[]).includes(x[0]));
+const RL={O:'O 符合',V:'V 已立即改善',X:'X 不符，待改善',N:'△ 無此項目'};
+function vCheck(){S.cm=S.cm||today().slice(0,7);const k=S.ck,ym=S.cm;if(S.edKind==='check'&&S.ed)return vCheckEd(S.ed);
+ return `<div class="card"><div class="row"><select id="ck"><option value="evac" ${k==='evac'?'selected':''}>防火避難設施</option><option value="equip" ${k==='equip'?'selected':''}>消防安全設備</option></select><input type="month" id="cm" value="${esc(ym)}"></div></div>
+ <div class="card scroll"><h2>${ym} 檢查</h2><table><tr><th>區域</th><th>負責人</th><th>結果</th><th></th></tr>${S.set.zones.map(z=>{const c=S.recs[chkId(k,ym,z.id)],x=c?issuesOf(c):[];return `<tr><td><b>${esc(z.name)}</b></td><td>${esc(z.who)}</td><td>${c?`<span class="tag g">已檢查 ${esc(c.date)}</span> ${esc(c.by)} ${x.map(q=>`<div><span class="tag ${q.v.fix?'g':'r'}">${q.v.fix?'已改善':'待改善'}</span> ${esc(q.v.n)}：${esc(q.v.note)} ${q.v.fix?`<span class="hint">${esc(q.v.fix.at)} ${esc(q.v.fix.note)}</span>`:`<button class="btn s" data-a="fix" data-id="${esc(c.id)}" data-i="${esc(q.i)}" ${S.who?'':'disabled'}>填改善</button>`}</div>`).join('')}`:'<span class="tag y">還沒檢查</span>'}</td><td style="white-space:nowrap"><button class="btn ${c?'o':''} s" data-a="chk" data-z="${esc(z.id)}" ${S.who?'':'disabled'}>${c?'查看／修改':'開始檢查'}</button>${c?` <button class="btn o s" data-a="prchk" data-id="${esc(c.id)}">🖨</button>`:''}</td></tr>`}).join('')}</table>${S.who?'':'<p class="hint">登入後才能填寫。</p>'}</div>
+ <div class="card"><h2>每日檢查（紙本）</h2><p class="hint">每日下班時檢查火源和用電，填紙本。月底收回後到首頁按「完成」並附掃描檔。</p><button class="btn" data-a="printdaily">🖨 列印每日火源／用電檢查表</button></div>`}
+function vCheckEd(c){const L=itemsOf(c.kind),old=!!c.updatedAt;return `<div class="row" style="margin-bottom:10px"><button class="btn o" data-a="back">← 回清單</button><b style="font-size:19px">${c.ym} ${c.kind==='evac'?'防火避難設施':'消防安全設備'}・${esc(c.zname)}</b></div>
+ <div class="card"><div class="grid"><label class="f">檢查日期<input type="date" data-p="date" value="${esc(c.date)}"></label><label class="f">檢查人<input data-p="by" value="${esc(c.by)}"></label></div></div>
+ <div class="card">${L.map(([n,h],i)=>{const v=(c.res||{})[n]||{};return `<div style="border-bottom:1px solid #e3e8ee;padding:10px 0"><b>${i+1}. ${esc(n)}</b>${h?`<div class="hint">${esc(h)}</div>`:''}<div class="row" style="margin-top:6px"><span class="rad">${Object.entries(RL).map(([r,t])=>`<label><input type="radio" name="r${i}" data-ck="${esc(n)}" value="${r}" ${v.r===r?'checked':''}>${t}</label>`).join('')}</span><input data-cn="${esc(n)}" value="${esc(v.note)}" placeholder="狀況說明（V、X 必填）" style="flex:1;min-width:200px"></div></div>`}).join('')}</div>
+ <div class="sticky"><button class="btn" data-a="savechk">💾 ${old?'儲存修改':'送出檢查'}</button><span id="dirty" class="hint"></span></div>`}
+
+/* 編組 */
+const rk=r=>r.map(p=>p.ban+'｜'+p.role+'｜'+p.name);
+function rosterDiff(r){const P=S.set.planRoster||[];if(!P.length)return[];const out=[],a=new Map(P.filter(p=>p.name).map(p=>[p.name,p])),b=new Map(r.filter(p=>p.name).map(p=>[p.name,p]));
+ for(const[n,p]of a)if(!b.has(n))out.push(`計畫有 ${n}（${p.ban}），目前沒有`);for(const[n,p]of b){const q=a.get(n);if(!q)out.push(`${n}（${p.ban}）不在計畫裡`);else if(q.ban!==p.ban||q.role!==p.role)out.push(`${n}：計畫是${q.ban}${q.role}，目前是${p.ban}${p.role}`)}return out}
+function vRoster(){if(S.edKind!=='set'){S.ed=clone(S.set);S.edKind='set'}const s=S.ed,df=rosterDiff(s.roster);
+ return `<div class="card scroll"><h2>自衛消防編組</h2>${df.length?`<div class="warn">和報備查的計畫（${esc(s.planDate||'未填日期')}）不同：<ul>${df.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>大幅或重要變更要提報「消防防護計畫變更」。提報後按下面的「設為已報備查版本」。</div>`:'<p class="hint">和報備查的防護計畫相同。</p>'}
+ <table><tr><th style="width:150px">班別</th><th style="width:120px">職務</th><th>姓名</th><th>備註</th><th></th></tr>${s.roster.map((p,i)=>`<tr><td><select data-p="roster.${i}.ban" ${dis()}>${BANS.map(b=>`<option ${b===p.ban?'selected':''}>${b}</option>`).join('')}</select></td><td><select data-p="roster.${i}.role" ${dis()}>${['隊長','副隊長','班長','成員'].map(b=>`<option ${b===p.role?'selected':''}>${b}</option>`).join('')}</select></td><td>${inp(`roster.${i}.name`,p.name)}</td><td>${inp(`roster.${i}.note`,p.note)}</td><td style="white-space:nowrap"><button class="btn o s" data-a="up" data-i="${i}" ${dis()} title="上移">▲</button> <button class="btn o s" data-a="rowdel" data-l="roster" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table>
+ <div class="row" style="margin-top:8px"><button class="btn o s" data-a="rowadd" data-l="roster" ${dis()}>＋ 加一人</button><button class="btn o s" data-a="setplan" ${dis()}>設為已報備查版本</button><button class="btn o s" data-a="pr" data-k="roster">🖨 編組表</button></div><p class="hint">員工 50 人以上要增編安全防護班、救護班。</p></div>
+ <div class="card scroll"><h2>緊急聯絡表</h2>${S.who?`<table><tr><th>編組職稱</th><th>姓名</th><th>電話</th><th>第一代理人</th><th>電話</th><th>第二代理人</th><th>電話</th><th></th></tr>${s.contacts.map((c,i)=>`<tr>${['job','n0','t0','n1','t1','n2','t2'].map(k=>`<td>${inp(`contacts.${i}.${k}`,c[k])}</td>`).join('')}<td><button class="btn o s" data-a="rowdel" data-l="contacts" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><div class="row" style="margin-top:8px"><button class="btn o s" data-a="rowadd" data-l="contacts" ${dis()}>＋ 加一列</button><button class="btn o s" data-a="pr" data-k="contacts">🖨 聯絡表</button></div>`:'<p class="hint">登入後才顯示電話。</p>'}</div>
+ <div class="card scroll"><h2>隊用裝備</h2><table><tr><th>品名</th><th>數量</th><th>保管場所</th><th></th></tr>${s.gear.map((g,i)=>`<tr>${['n','q','p'].map(k=>`<td>${inp(`gear.${i}.${k}`,g[k])}</td>`).join('')}<td><button class="btn o s" data-a="rowdel" data-l="gear" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><button class="btn o s" data-a="rowadd" data-l="gear" ${dis()}>＋ 加一項</button></div>${saveBar()}`}
+const saveBar=()=>`<div class="sticky"><button class="btn" data-a="saveset" ${dis()}>💾 儲存</button><span id="dirty" class="hint">${S.dirty?'● 尚未儲存':''}</span></div>`;
+
+/* 法規、文件、設定 */
+function vLaw(){const q=S.q.toLowerCase(),ck=S.set.lawChecked||{},L=allLaws().filter(l=>!q||[l.t,l.s,l.use,l.w].join(' ').toLowerCase().includes(q));
+ return `<div class="card"><div class="row"><input id="q" placeholder="搜尋法規、關鍵字" value="${esc(S.q)}" style="width:280px"><span class="sp"></span><button class="btn o" data-a="lawnew" ${dis()}>＋ 新增法規</button></div><p class="hint">這裡是重點摘要，不是條文全文，也不會自動更新。以官方條文為準；每年 1 月、7 月會提醒查核。</p></div>
+ ${L.map(l=>{const d=ck[l.id]||(l.own?l.added:LAWV),old=diffD(d,today())>200;return `<div class="card" id="law-${esc(l.id)}"><div class="row"><h2 style="margin:0">${esc(l.t)}</h2><span class="tag">${esc(l.v)}</span><span class="sp"></span><span class="tag ${old?'y':'g'}">查核 ${esc(d)}</span></div><p>${esc(l.s)}</p>${l.w?`<div class="warn">${esc(l.w)}</div>`:''}<p class="hint">用在：${esc(l.use)}</p><div class="row">${/^https:\/\//.test(l.u||'')?`<a class="btn o s" style="text-decoration:none" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">開啟來源網頁</a>`:''}<button class="btn o s" data-a="lawck" data-id="${esc(l.id)}" ${dis()}>已查核</button>${l.own?`<button class="btn o s" data-a="lawdel" data-id="${esc(l.id)}" ${dis()}>刪除</button>`:''}</div></div>`}).join('')||'<div class="card">找不到符合的法規。</div>'}`}
+const DCAT=['消防防護計畫','訓練成果','檢修申報','證書','檢查表掃描','會議與教育紀錄','其他'];
+function vDoc(){const L=[...recs('doc'),...Object.values(S.recs).filter(r=>r.type!=='doc'&&!r.deleted&&(r.files||[]).length).map(r=>({...r,cat:r.type==='train'?'訓練成果':'完成紀錄',title:r.type==='train'?halfName(r.half)+'訓練':r.title||r.name,date:r.date||r.at,ro:true}))].sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
+ return `<div class="card scroll"><div class="row"><h2 style="margin:0">文件庫</h2><span class="sp"></span><button class="btn" data-a="docnew" ${dis()}>＋ 加入文件</button></div><p class="hint">檔案存在 SharePoint 的 85_消防管理。含身分證字號的提報表請先遮蔽再放。</p><table><tr><th>日期</th><th>類別</th><th>名稱</th><th>檔案</th><th></th></tr>${L.map(d=>`<tr><td style="white-space:nowrap">${esc(d.date)}</td><td>${esc(d.cat)}</td><td>${esc(d.title)}</td><td>${(d.files||[]).map(f=>`<button class="btn o s" data-a="fopen" data-d="${esc(d.id)}" data-f="${esc(f)}">📄 ${esc(f)}</button>`).join(' ')}</td><td>${d.ro?'':`<button class="btn o s" data-a="docdel" data-id="${esc(d.id)}" ${dis()}>刪除</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="hint">還沒有文件</td></tr>'}</table></div>`}
+function vSet(){if(S.edKind!=='set'){S.ed=clone(S.set);S.edKind='set'}const s=S.ed;
+ return `<div class="card"><h2>場所資料（列印表單用）</h2><div class="grid">${[['name','場所名稱'],['addr','地址'],['tel','電話'],['owner','管理權人'],['fire','受文者（消防局）'],['branch','轄區分隊'],['branchTel','分隊電話'],['room','會議地點']].map(([k,n])=>F(n,inp('site.'+k,s.site[k]))).join('')}</div></div>
+ <div class="card"><h2>防火管理人</h2><div class="grid">${F('姓名',inp('mgr.name',s.mgr.name))}${F('職稱',inp('mgr.title',s.mgr.title))}${F('證書文號',inp('mgr.cert',s.mgr.cert))}${F('最近一次受訓結束日',inp('mgr.trained',s.mgr.trained,'type="date"'))}</div><p class="hint">複訓期限：${isD(s.mgr.trained)?addY(s.mgr.trained,3):'未填'}（3 年內）。身分證字號不存在這裡，列印後手寫。</p></div>
+ <div class="card scroll"><h2>檢查區域</h2><table><tr><th>區域名稱</th><th>負責人</th><th></th></tr>${s.zones.map((z,i)=>`<tr><td>${inp(`zones.${i}.name`,z.name)}</td><td>${inp(`zones.${i}.who`,z.who)}</td><td><button class="btn o s" data-a="rowdel" data-l="zones" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><button class="btn o s" data-a="rowadd" data-l="zones" ${dis()}>＋ 加區域</button>
+ <h3>檢查的設備（公司沒有的取消勾選）</h3><div class="row">${EQUIP.map(([n])=>`<label><input type="checkbox" data-eq="${esc(n)}" ${s.equipOff.includes(n)?'':'checked'} ${dis()}> ${esc(n)}</label>`).join('　')}</div></div>
+ <div class="card scroll"><h2>固定工作</h2><table><tr><th>工作</th><th style="width:220px">月份（用逗號分開）</th><th style="width:120px">幾天前變黃</th><th>啟用</th></tr>${RULES.map(r=>{const e={...r,...(s.ruleEdit[r.id]||{})};return `<tr><td>${esc(r.name)}<div class="hint">${esc(r.note)}</div></td><td><input class="w" data-rule="${r.id}" data-k="months" value="${esc(e.months.join(','))}" ${dis()}></td><td><input class="w" type="number" min="0" data-rule="${r.id}" data-k="lead" value="${esc(e.lead)}" ${dis()}></td><td><input type="checkbox" data-rule="${r.id}" data-k="off" ${e.off?'':'checked'} ${dis()}></td></tr>`}).join('')}</table>
+ <div class="grid" style="margin-top:10px">${F('訓練前幾天提報',inp('noticeDays',s.noticeDays,'type="number" min="0"'))}${F('訓練後幾天內送成果',inp('resultDays',s.resultDays,'type="number" min="1"'))}${F('訓練後幾天內開檢討會',inp('reviewDays',s.reviewDays,'type="number" min="1"'))}${F('缺失幾天內改善',inp('issueDays',s.issueDays,'type="number" min="1"'))}${F('系統開始管理日',inp('startDate',s.startDate,'type="date"'))}</div><p class="hint">「送成果 14 天」參考中央版範例，新竹縣的實際期限請問分隊。「檢討會 10 天」和「缺失 14 天」是系統預設。</p></div>${saveBar()}`}
+/* ---------- 列印 ---------- */
+const bx=b=>b?'■':'□';
+const pg=(h,c='')=>`<section class="pg ${c}">${h}</section>`;
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+function pReport(t,res){const s=S.set.site,g=t.guide==='要',k=+t.truck||0;return pg(`<h1>自衛消防編組訓練${res?'成果':'計畫'}提報表</h1><table><colgroup><col style="width:9%"><col style="width:14%"><col style="width:35%"><col style="width:16%"><col></colgroup>
+ <tr><th colspan="2">受文者</th><td colspan="3">${esc(s.fire)}</td></tr><tr><th colspan="2">主　旨</th><td colspan="3">提報自衛消防編組訓練${res?'成果':'計畫（如附件）'}</td></tr>
+ <tr><th colspan="2">提報人</th><td colspan="3" style="height:19mm">管理權人：${esc(s.owner)}　　　　　　　　　　（簽章）</td></tr><tr><th colspan="2">實施者</th><td colspan="3" style="height:15mm">防火管理人：${esc(S.set.mgr.name)}　　　　　　　　　（簽章）</td></tr>
+ <tr><th rowspan="2">場所</th><th>名稱</th><td>${esc(s.name)}</td><th>電話</th><td>${esc(s.tel)}</td></tr><tr><th>地址</th><td colspan="3">${esc(s.addr)}</td></tr>
+ <tr><th rowspan="6">訓練</th><th>日期</th><td colspan="3">${roc(t.date)}</td></tr><tr><th>內容</th><td colspan="3">■滅火訓練　■通報訓練　■避難引導訓練　■綜合演練</td></tr>
+ <tr><th>種類</th><td colspan="3">${['白天人員之訓練','夜間人員之訓練','全體人員之訓練'].map(x=>bx(x===t.kind)+x).join('　')}</td></tr>
+ <tr><th>參加人數</th><td>${res?joined(t):esc(t.plan||t.roster.length)} 人</td><th>前次訓練日期</th><td>${roc(t.prev)}</td></tr>
+ <tr><th>派員指導</th><td>${bx(g)}要　${bx(!g)}不要</td><th>消防車支援</th><td>${bx(k>0)}需要 ${k||'＿'} 輛　${bx(!k)}不要</td></tr><tr><th>其他</th><td colspan="3">${esc(t.other)}</td></tr>
+ <tr><th style="border-top:3px solid #000">綜合意見（消防機關填寫）</th><td colspan="4" style="height:62mm;vertical-align:top;border-top:3px solid #000">□准予備查。<br>□不予備查：<br><br>職名章：　　　　　　　　　　　分隊章：<br><br><br>主　管：</td></tr></table>
+ <small>1.依消防法施行細則第 5 條第 1 項第 5 款規定辦理，並應於實際訓練日期 10 日前，提報消防機關。<br>2.為落實滅火、通報及避難訓練之實施，應結合自衛消防編組進行，故應製定自衛消防編組訓練計畫。</small>`)}
+function pCover(t){const s=S.set.site;return pg(`<div><h1 style="font-size:26pt;margin-top:30mm">${esc(halfName(t.half))}</h1><h1 style="font-size:26pt;margin-bottom:30mm">自衛消防編組訓練成果</h1>${[['場所名稱',s.name],['管理權人',s.owner],['防火管理人',S.set.mgr.name],['訓練日期',roc(t.date)]].map(x=>`<p style="font-size:17pt;margin-bottom:9mm">${x[0]}：${esc(x[1])}</p>`).join('')}<p style="font-size:14pt;margin-top:24mm">檢附資料：<br>一、課程表<br>二、簽到表<br>三、訓練成果相片</p></div>`,'cover')}
+function pCourse(t){return pg(`<h1>自衛消防編組訓練課程表</h1><table><colgroup><col style="width:12%"><col><col style="width:28%"><col style="width:18%"></colgroup><tr><th>節次</th><th>課程內容</th><th>時間</th><th>備考</th></tr>${t.course.map((c,i)=>`<tr style="height:${Math.min(38,150/t.course.length)}mm"><td class="c">${i+1}</td><td>${nl(c.t)}</td><td class="c">${esc(c.a)}～${esc(c.b)}</td><td>${esc(c.n)}</td></tr>`).join('')}</table><p style="margin-top:12mm">管理權人：　　　　　　　　　　　　（簽章）</p><p style="margin-top:12mm">防火管理人：　　　　　　　　　　　（簽章）</p>`)}
+function signRows(t){const by=BANS.map(b=>[b,t.roster.filter(p=>p.ban===b&&p.name)]).filter(x=>x[1].length);let h='';for(const[b,L]of by)L.forEach((p,i)=>{h+=`<tr>${i?'':`<th rowspan="${L.length}">${b}</th>`}<td class="c">${esc(p.role)}</td><td>${esc(p.name)}</td><td></td><td>${esc(p.note)}</td></tr>`});return h}
+function pSign(t,meet){const ex=meet?[]:t.extra.filter(p=>p.name),n=t.roster.filter(p=>p.name).length+ex.length,bl=Math.max(2,24-n),df=rosterDiff(t.roster).length>0;
+ return pg(`<h1>${meet?rocS(t.min.date)+' 自衛消防編組名冊暨簽到表':'自衛消防編組演練人員簽到表'}</h1><table class="sg"><colgroup><col style="width:17%"><col style="width:14%"><col style="width:25%"><col><col style="width:18%"></colgroup><tr><th>班別</th><th>編組職務</th><th>姓名</th><th>簽到欄</th><th>備註</th></tr>${signRows(t)}${ex.map(p=>`<tr><td colspan="2" class="c">參加人員</td><td>${esc(p.name)}</td><td></td><td>${esc(p.note)}</td></tr>`).join('')}${`<tr><td colspan="2"></td><td></td><td></td><td></td></tr>`.repeat(bl)}</table>${meet?'':`<p style="margin-top:3mm"><small>備考：員工人數未達 50 人，自衛消防編組班別為通報班、滅火班、避難引導班；50 人以上須增編安全防護班及救護班。</small></p><p>${bx(!df)}演練人員依消防防護計畫編組表執行演練。<br>${bx(df)}演練人員與消防防護計畫編組表不同，於本次辦理人員異動。</p>`}`,'tight').replace(/<tr>(?=<t[hd])/g,'<tr style="height:8.2mm">')}
+function pPhoto(t){const o=[];for(let i=0;i<t.photos.length;i+=2)o.push(pg(`<h1>自衛消防編組訓練成果照片</h1><table>${t.photos.slice(i,i+2).map(p=>`<tr><td class="photo">${p.f?`<img data-d="${esc(t.id)}" data-f="${esc(p.f)}" alt="">`:''}</td></tr><tr><td>▲ ${esc(p.t)}</td></tr>`).join('')}</table>`));return o.join('')}
+function pMin(t){const m=t.min,L=(a)=>a.map(([k,v])=>`<p style="margin-left:6mm">${k}${nl(v)||'＿＿＿＿＿＿＿＿'}</p>`).join('');return pg(`<h1>${esc(S.set.site.name)}<br>自衛消防編組應變能力驗證檢討會議紀錄</h1><p>一、時間：${roc(m.date)}${isD(m.date)?`（星期${wd(m.date)}）`:''} ${esc(m.time)}</p><p>二、地點：${esc(m.place)}</p><p>三、主席：${esc(m.chair)}</p><p>四、與會人員：如簽到表　　記錄：${esc(m.rec)}</p><p>五、主席致詞：</p>${L([['',m.open]])}<p>六、指導員發言：</p>${L([['（一）滅火班：',m.fire],['（二）通報班：',m.call],['（三）避難引導班：',m.evac]])}<p>七、檢討事項：</p>${L([['（一）動態演練應變行動：',m.d1],['（二）消防防護計畫：',m.d2],['（三）強化火災預防事項：',m.d3],['（四）其他：',m.d4]])}<p>八、臨時動議：${nl(m.ex)}</p><p>九、散會</p>`)}
+function pRoster(){return pg(`<h1>自衛消防隊編組表</h1><p class="c">${esc(S.set.site.name)}　列印日 ${roc(today())}</p><table><tr><th>班別</th><th>職務</th><th>姓名</th><th>備註</th></tr>${BANS.flatMap(b=>S.set.roster.filter(p=>p.ban===b)).map(p=>`<tr><td class="c">${esc(p.ban)}</td><td class="c">${esc(p.role)}</td><td>${esc(p.name)}</td><td>${esc(p.note)}</td></tr>`).join('')}</table>`)}
+function pContacts(){return pg(`<h1>緊急聯絡表</h1><table class="ct"><tr><th>編組職稱</th><th>姓名</th><th>電話</th><th>第一代理人</th><th>電話</th><th>第二代理人</th><th>電話</th></tr>${S.set.contacts.map(c=>`<tr>${['job','n0','t0','n1','t1','n2','t2'].map(k=>`<td>${esc(c[k])}</td>`).join('')}</tr>`).join('')}</table>`,'tight')}
+const DF=['用火設備使用情形','電器設備配線','煙蒂處理','下班時火源管理','其他（可燃物管理）','附記'],DP=['不用設備插頭已拔除','插頭緊密插入','電線無綑綁重壓','插座無焦黑綠鏽','電線無破損裸露','電線、配電盤無過熱','設備旁無易燃物'];
+function pDaily(ym,z,k){const[y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),C=k==='f'?DF:DP;return pg(`<h1>日常${k==='f'?'火源':'用電'}自行檢查表</h1><table><tr><th>實施人員</th><td></td><th>負責區域</th><td>${esc(z.name)}</td><th>檢查月份</th><td>${y-1911} 年 ${m} 月</td></tr></table><table style="margin-top:1mm"><colgroup><col style="width:7%"><col style="width:6%"></colgroup><tr><th>日期</th><th>週</th>${C.map(c=>`<th>${c}</th>`).join('')}</tr>${Array.from({length:n},(_,i)=>{const d=ym+'-'+pad(i+1),w=wd(d),h=w==='六'||w==='日';return `<tr style="height:6.6mm;${h?'background:#e8e8e8':''}"><td class="c">${i+1}</td><td class="c">${w}</td>${C.map(()=>'<td></td>').join('')}</tr>`}).join('')}<tr style="height:13mm"><th colspan="3">防火管理人處置情形暨簽章</th><td colspan="${C.length-1}"></td></tr></table><small>如有異常，應立即報告防火管理人。O：符合規定　V：立即改善後符合　X：損壞或不符且無法立即改善</small>`,'tight')}
+function pCheck(c){return pg(`<h1>${c.kind==='evac'?'防火避難設施':'消防安全設備'}自行檢查${c.kind==='evac'?'紀錄':''}表</h1><table><tr><th>實施人員</th><td>${esc(c.by)}</td><th>負責區域</th><td>${esc(c.zname)}</td><th>檢查日期</th><td>${rocS(c.date)}</td></tr></table><table style="margin-top:3mm"><colgroup><col style="width:48%"><col style="width:12%"></colgroup><tr><th>檢查重點</th><th>結果</th><th>檢查狀況（處置情形）</th></tr>${Object.entries(c.res).map(([n,v],i)=>`<tr style="height:11mm"><td>${i+1}、${esc(n)}</td><td class="c">${v.r==='N'?'△':esc(v.r)}</td><td>${esc(v.note)}${v.fix?`<br>改善：${rocS(v.fix.at)} ${esc(v.fix.note)}`:''}</td></tr>`).join('')}</table><table style="margin-top:3mm"><tr><th>防火管理人處置情形暨簽章</th><th>管理權人處置情形暨簽章</th></tr><tr><td style="height:28mm"></td><td></td></tr></table><small>O：符合規定　V：立即改善後符合　X：無法使用、損壞或不符且無法立即改善　△：無此項目</small>`,'tight')}
+async function preview(h){$('#pvb').innerHTML=h;const s=S.set.site,miss=[];if(!s.name)miss.push('場所名稱');if(!S.set.mgr.name)miss.push('防火管理人');
+ $('#pvn').textContent=$('#pvb').querySelectorAll('.pg').length+' 頁'+(miss.length?'　⚠ 設定還沒填：'+miss.join('、'):'');$('#pv').classList.add('on');$('#pv').scrollTop=0;await hydrate($('#pvb'));
+ const over=[...document.querySelectorAll('#pvb .pg')].filter(p=>p.scrollHeight>297*96/25.4+3);if(over.length)$('#pvn').textContent+='　⚠ 第 '+over.map(p=>[...p.parentNode.children].indexOf(p)+1).join('、')+' 頁內容超過一張 A4，列印會被截掉，請縮短文字或減少列數'}
+
+/* ---------- 動作 ---------- */
+function mark(){S.dirty=true;const d=$('#dirty');if(d)d.textContent='● 尚未儲存'}
+const leave=()=>!S.dirty||confirm('有修改還沒儲存，要放棄嗎？');
+function clr(){S.ed=null;S.edKind='';S.dirty=false}
+function go(v){if(!leave())return false;clr();S.view=v;render();scrollTo(0,0);return true}
+const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
+const NEW={course:()=>({t:'',a:'',b:'',n:''}),extra:()=>({name:'',note:'',in:true}),photos:()=>({t:'',f:''}),roster:()=>({ban:'滅火班',role:'成員',name:'',note:''}),contacts:()=>({}),gear:()=>({n:'',q:'',p:''}),zones:()=>({id:'z'+uid(),name:'',who:''})};
+const findTask=k=>tasks(addD(today(),1500),S.set.startDate).find(x=>x.key===k)||tasks(S.year+'-12-31',S.year+'-01-01').find(x=>x.key===k);
+function gotoTask(x){const g=x.go;if(!g)return;if(!go(g.v))return;if(g.v==='check'){S.ck=g.ck;S.cm=g.cm;render()}if(g.id)openTrain(g.id);else if(g.half&&isAdmin())A.trnew({dataset:{half:g.half}})}
+function openTrain(id){const r=S.recs[id];if(!r)return;S.view='train';S.ed=normT(clone(r));S.edKind='train';S.dirty=false;render();scrollTo(0,0)}
+function normT(t){for(const k of['course','roster','extra','photos','files'])if(!Array.isArray(t[k]))t[k]=[];t.min=t.min||{};t.stages=t.stages||{};return t}
+const fromRoster=()=>S.set.roster.filter(p=>p.name).map(p=>({...p,in:false}));
+async function doneDlg(x){const old=S.recs['done_'+x.key];let files=[];const r=await dialog(`<h3>完成：${esc(x.name)}</h3><label class="f">完成日期<input type="date" id="d1" value="${today()}" max="${today()}"></label><label class="f">說明<textarea id="d2" placeholder="例：廠商名稱、參加人數、受理編號"></textarea></label><label class="f">附件（選填）<input type="file" id="d3" multiple></label>`,m=>{const at=m.querySelector('#d1').value;if(!isD(at))return false;files=[...m.querySelector('#d3').files];return{at,note:m.querySelector('#d2').value.trim()}},'完成');
+ if(!r)return;await guard(async()=>{const id='done_'+x.key,f=[];for(const q of files)f.push(await saveFile(id,q));await saveRec({...(old||{}),id,type:'done',key:x.key,name:x.name,at:r.at,note:r.note,files:f,deleted:false})});render()}
+async function evDlg(ev){const e=ev||{kind:EVT[0][0],title:EVT[0][1],base:today()};const r=await dialog(`<h3>${ev?'修改':'新增'}事項</h3><label class="f">類型<select id="e1">${EVT.map(x=>`<option ${x[0]===e.kind?'selected':''}>${esc(x[0])}</option>`).join('')}</select></label><label class="f">工作名稱<input id="e2" value="${esc(e.title)}"></label><label class="f"><span id="el">${esc((EVT.find(x=>x[0]===e.kind)||EVT[4])[2])}</span><input type="date" id="e3" value="${esc(e.base)}"></label><label class="f">期限<input type="date" id="e4" value="${esc(e.due||'')}"></label><label class="f">說明<textarea id="e5">${esc(e.note)}</textarea></label>${ev?'<label><input type="checkbox" id="e6"> 刪除這個事項</label>':''}`,m=>{const v=i=>m.querySelector(i).value;if(!v('#e2').trim()||!isD(v('#e4')))return false;return{kind:v('#e1'),title:v('#e2').trim(),base:v('#e3'),due:v('#e4'),note:v('#e5'),deleted:!!(ev&&m.querySelector('#e6').checked)}},'儲存');
+ if(r){await guard(()=>saveRec({...(ev||{id:'ev_'+uid(),type:'event',lead:14}),...r}));render()}}
+document.addEventListener('change',e=>{const m=e.target.closest('.dlg');if(!m||!['e1','e3'].includes(e.target.id))return;const x=EVT.find(q=>q[0]===m.querySelector('#e1').value);if(e.target.id==='e1'){m.querySelector('#e2').value=x[1];m.querySelector('#el').textContent=x[2];m.querySelector('#e5').value=x[4]}const b=m.querySelector('#e3').value;if(isD(b))m.querySelector('#e4').value=addD(b,x[3])});
+const A={
+ pick,login,regrant:()=>useRoot(S.root,true),reload:()=>{if(leave()){clr();loadAll()}},logout:()=>{if(leave()){clr();S.who=null;sessionStorage.removeItem('fire_who');render()}},
+ go:b=>go(b.dataset.v),back:()=>{if(leave()){clr();render()}},yr:b=>{S.year+=+b.dataset.n;render()},
+ goto:b=>{const x=findTask(b.dataset.k);if(x)gotoTask(x)},done:b=>{const x=findTask(b.dataset.k);if(x)return doneDlg(x)},
+ undo:async b=>{const r=S.recs['done_'+b.dataset.k];if(r&&confirm('改回未完成？'))await guard(()=>saveRec({...r,deleted:true}));render()},
+ tinfo:async b=>{const x=findTask(b.dataset.k);if(!x)return;const act=x.go?'前往':x.ev?(isAdmin()?'修改':''):isAdmin()&&!x.done?'標示完成':'';const r=await dialog(`<h3>${esc(x.name)}</h3><p><span class="tag ${col(x)}">${colTxt(x)}</span> 期限 ${esc(x.due)}（${wd(x.due)}）</p><p>${esc(x.note)}</p>${x.rec?`<p>完成日 ${esc(x.rec.at)} ${esc(x.rec.note)}</p>`:''}<p class="hint">依據：${esc((allLaws().find(l=>l.id===x.law)||{t:'—'}).t)}</p>`,()=>true,act||'關閉');if(!r||!act)return;if(x.go)gotoTask(x);else if(x.ev)evDlg(x.ev);else doneDlg(x)},
+ evnew:()=>evDlg(),evedit:b=>evDlg(S.recs[b.dataset.id]),evdone:async b=>{const r=S.recs[b.dataset.id];await guard(()=>saveRec({...r,done:r.done?'':today()}));render()},
+ trnew:async b=>{const y=+today().slice(0,4),ops=[y-1,y,y+1].flatMap(q=>[q+'-H1',q+'-H2']).filter(h=>!recs('train').some(t=>t.half===h)),df=b&&b.dataset.half||ops.find(h=>halfEnd(h)>=today());
+  const h=await dialog(`<h3>新增訓練</h3><label class="f">期別<select id="th">${ops.map(x=>`<option value="${x}" ${x===df?'selected':''}>${halfName(x)}</option>`).join('')}</select></label><label class="f">訓練日期（可以之後再填）<input type="date" id="td"></label>`,m=>{const h=m.querySelector('#th').value,d=m.querySelector('#td').value;if(d&&halfOf(d)!==h){alert('日期不在這個期別內');return false}return{h,d}},'建立');if(!h)return;
+  const last=recs('train').filter(t=>isD(t.date)&&t.half<h.h).sort((a,b)=>a.date<b.date?1:-1)[0],s=S.set;
+  const t={id:'tr_'+h.h,type:'train',half:h.h,date:h.d,prev:last?last.date:'',kind:'白天人員之訓練',guide:'不要',truck:0,plan:s.roster.length,other:'',course:clone(last&&last.course&&last.course.length?last.course:COURSE),roster:fromRoster(),extra:[],photos:PHOTOS.map(t=>({t,f:''})),min:{date:'',time:'10:30',place:s.site.room,chair:s.mgr.name,rec:''},stages:{},files:[]};
+  const old=S.recs[t.id];if(old)t.updatedAt=old.updatedAt;t.deleted=false;if(await guard(()=>saveRec(t)))openTrain(t.id)},
+ tropen:b=>openTrain(b.dataset.id),trdel:async()=>{if(!confirm('刪除這筆訓練？資料會標示刪除，檔案不會移除。'))return;if(await guard(()=>saveRec({...S.recs[S.ed.id],deleted:true}))){clr();render()}},
+ stage:async b=>{const k=b.dataset.k,t=S.ed;if(t.stages[k]){if(!confirm('取消完成？'))return;delete t.stages[k]}else{if(k!=='notice'&&!isD(t.date)){alert('請先填訓練日期。');return}
+   const r=await dialog(`<h3>${STG.find(x=>x[0]===k)[1]}：完成</h3><label class="f">完成日期<input type="date" id="s1" value="${k==='drill'?esc(t.date):today()}" max="${today()}"></label><label class="f">說明<input id="s2" placeholder="例：分隊受理人、回覆內容"></label>`,m=>{const at=m.querySelector('#s1').value;if(!isD(at)||at>today()){alert('完成日期不能是未來。');return false}return{at,note:m.querySelector('#s2').value.trim()}},'完成');if(!r)return;t.stages[k]=r}await A.save()},
+ save:async()=>{const t=S.ed;if(t.date&&!isD(t.date))return;if(t.date&&halfOf(t.date)!==t.half){alert('訓練日期不在「'+halfName(t.half)+'」內，請修正。');return}const r=await guard(()=>saveRec(t));if(r){S.ed=normT(clone(r));S.dirty=false;toast('已儲存');keep()}},
+ rowadd:b=>{S.ed[b.dataset.l].push(NEW[b.dataset.l]());mark();keep()},rowdel:b=>{if(b.dataset.l==='zones'&&S.ed.zones.length<2){alert('至少要有 1 個區域。');return}S.ed[b.dataset.l].splice(+b.dataset.i,1);mark();keep()},
+ up:b=>{const i=+b.dataset.i,L=S.ed.roster;if(i){[L[i-1],L[i]]=[L[i],L[i-1]];mark();keep()}},
+ trroster:()=>{if(confirm('用目前編組取代這次的名單？出席勾選會清掉。')){S.ed.roster=fromRoster();mark();keep()}},allin:()=>{[...S.ed.roster,...S.ed.extra].forEach(p=>p.in=true);mark();keep()},
+ photo:async b=>{const[f]=await pickFiles('image/*');if(!f)return;await guard(async()=>{const n='p'+uid()+'.jpg';await saveFile(S.ed.id,await shrink(f),n);S.ed.photos[+b.dataset.i].f=n});mark();keep()},
+ fadd:async()=>{const L=await pickFiles('',true);await guard(async()=>{for(const f of L)S.ed.files.push(await saveFile(S.ed.id,f))});mark();keep()},
+ fopen:async b=>{try{const f=await getFile(b.dataset.d,b.dataset.f),u=URL.createObjectURL(f);if(/\.(pdf|jpe?g|png)$/i.test(f.name)&&window.open(u,'_blank'))return;const a=document.createElement('a');a.href=u;a.download=f.name;a.click()}catch(e){alert('開不了檔案：'+e.message)}},
+ pr:b=>{const k=b.dataset.k,t=S.ed;const P={notice:()=>pReport(t,0),rep:()=>pReport(t,1),cover:()=>pCover(t),course:()=>pCourse(t),sign:()=>pSign(t),photo:()=>pPhoto(t),min:()=>pMin(t),msign:()=>pSign(t,1),set:()=>pReport(t,1)+pCover(t)+pCourse(t)+pSign(t)+pPhoto(t),roster:pRoster,contacts:pContacts};return preview(P[k]())},
+ prchk:b=>preview(pCheck(S.recs[b.dataset.id])),print:()=>window.print(),pvclose:()=>{$('#pv').classList.remove('on');$('#pvb').innerHTML=''},
+ printdaily:async()=>{const n=new Date(),nx=ymd(new Date(n.getFullYear(),n.getMonth()+1,1)).slice(0,7);const r=await dialog(`<h3>列印每日檢查表</h3><label class="f">月份<input type="month" id="m1" value="${nx}"></label><label class="f">區域<select id="m2"><option value="">全部區域</option>${S.set.zones.map(z=>`<option value="${esc(z.id)}">${esc(z.name)}</option>`).join('')}</select></label>`,m=>{const v=m.querySelector('#m1').value;return/^\d{4}-\d{2}$/.test(v)?{v,z:m.querySelector('#m2').value}:false},'預覽');if(r)preview(S.set.zones.filter(z=>!r.z||z.id===r.z).map(z=>pDaily(r.v,z,'f')+pDaily(r.v,z,'p')).join(''))},
+ chk:b=>{const id=chkId(S.ck,S.cm,b.dataset.z),z=S.set.zones.find(x=>x.id===b.dataset.z);if(S.cm>today().slice(0,7)){alert('還沒到這個月份。');return}S.ed=S.recs[id]?clone(S.recs[id]):{id,type:'check',kind:S.ck,ym:S.cm,zone:z.id,zname:z.name,date:S.cm===today().slice(0,7)?today():'',by:S.who.admin?z.who:S.who.name,res:{}};S.edKind='check';render();scrollTo(0,0)},
+ savechk:async()=>{const c=S.ed,L=itemsOf(c.kind).map(x=>x[0]);const m=L.filter(n=>!(c.res[n]&&c.res[n].r));if(m.length){alert('還有 '+m.length+' 項沒填：'+m.join('、'));return}const q=L.filter(n=>'VX'.includes(c.res[n].r)&&!(c.res[n].note||'').trim());if(q.length){alert('結果是 V 或 X 的要寫說明：'+q.join('、'));return}
+  if(!isD(c.date)||c.date>today()||!c.date.startsWith(c.ym)){alert('檢查日期要在 '+c.ym+' 內，而且不能是未來。');return}if(!c.by.trim()){alert('請填檢查人。');return}
+  const old=S.recs[c.id];for(const n of Object.keys(c.res)){c.res[n].n=n;if(c.res[n].r!=='X')delete c.res[n].fix}if(await guard(()=>saveRec(c))){clr();toast('已儲存');render()}},
+ fix:async b=>{const c=clone(S.recs[b.dataset.id]),v=c.res[b.dataset.i];const r=await dialog(`<h3>改善完成</h3><p>${esc(v.n)}：${esc(v.note)}</p><label class="f">改善日期<input type="date" id="f1" value="${today()}" max="${today()}"></label><label class="f">改善內容<textarea id="f2"></textarea></label>`,m=>{const at=m.querySelector('#f1').value,note=m.querySelector('#f2').value.trim();return isD(at)&&note?{at,note,by:S.who.name}:false},'儲存');if(r){v.fix=r;await guard(()=>saveRec(c));render()}},
+ saveset:async()=>{const s=S.ed;for(const k of['noticeDays','resultDays','reviewDays','issueDays'])s[k]=Math.max(0,parseInt(s[k])||0);if(!isD(s.startDate)){alert('請填系統開始管理日。');return}for(const k in s.ruleEdit){const r=s.ruleEdit[k];if(r.months&&(!r.months.length||r.months.some(m=>!(m>=1&&m<=12)))){alert('固定工作的月份請填 1～12，用逗號分開。');return}}if(s.zones.some(z=>!z.name.trim())){alert('檢查區域要有名稱。');return}
+  if(await guard(()=>saveSet(s))){clr();toast('已儲存');keep()}},
+ setplan:async()=>{const r=await dialog('<h3>設為已報備查版本</h3><p>確認目前名單和送消防隊備查的計畫相同。</p><label class="f">備查日期<input type="date" id="p1"></label>',m=>{const v=m.querySelector('#p1').value;return isD(v)?v:false});if(r){S.ed.planRoster=S.ed.roster.filter(p=>p.name).map(p=>clone(p));S.ed.planDate=r;mark();keep()}},
+ golaw:b=>{go('law')},lawck:async b=>{const s=clone(S.set);s.lawChecked[b.dataset.id]=today();if(await guard(()=>saveSet(s)))keep()},
+ lawnew:async()=>{const r=await dialog('<h3>新增法規</h3><label class="f">名稱與條號<input id="l1"></label><label class="f">版本／修正日期<input id="l2"></label><label class="f">重點<textarea id="l3"></textarea></label><label class="f">用在哪些工作<input id="l4"></label><label class="f">官方連結（https://）<input id="l5"></label>',m=>{const v=i=>m.querySelector(i).value.trim();if(!v('#l1')||!v('#l3'))return false;if(v('#l5')&&!/^https:\/\//.test(v('#l5'))){alert('連結要以 https:// 開頭');return false}return{id:'u'+uid(),t:v('#l1'),v:v('#l2'),s:v('#l3'),use:v('#l4'),u:v('#l5'),added:today()}},'新增');if(r){const s=clone(S.set);s.laws.push(r);await guard(()=>saveSet(s));render()}},
+ lawdel:async b=>{if(!confirm('刪除這條法規？'))return;const s=clone(S.set);s.laws=s.laws.filter(l=>l.id!==b.dataset.id);await guard(()=>saveSet(s));render()},
+ docnew:async()=>{let fs=[];const r=await dialog(`<h3>加入文件</h3><label class="f">類別<select id="o1">${DCAT.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">名稱<input id="o2"></label><label class="f">文件日期<input type="date" id="o3" value="${today()}"></label><label class="f">檔案<input type="file" id="o4" multiple></label>`,m=>{fs=[...m.querySelector('#o4').files];const t=m.querySelector('#o2').value.trim();return t&&fs.length?{cat:m.querySelector('#o1').value,title:t,date:m.querySelector('#o3').value}:false},'加入');if(r){await guard(async()=>{const id='doc_'+uid(),files=[];for(const f of fs)files.push(await saveFile(id,f));await saveRec({id,type:'doc',...r,files})});render()}},
+ docdel:async b=>{if(confirm('從清單移除這份文件？檔案本身會留在資料夾。'))await guard(()=>saveRec({...S.recs[b.dataset.id],deleted:true}));render()},
+ blank:async()=>{if(await guard(()=>saveSet(DEFSET())))await loadAll()},
+ import:async()=>{const[f]=await pickFiles('.json');if(!f)return;let j;try{j=JSON.parse((await f.text()).replace(/^\uFEFF/,''))}catch(e){alert('檔案格式錯誤。');return}if(!j||j.app!=='fire-init'||!j.settings||!Array.isArray(j.records)||j.records.some(r=>!/^[A-Za-z0-9_-]+$/.test(r.id||''))){alert('這不是初始資料檔。');return}
+  if(await guard(async()=>{const s=Object.assign(DEFSET(),j.settings);s.updatedAt='';await saveSet(s);for(const r of j.records)await saveRec({...r,updatedAt:''})}))await loadAll()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b)});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){S.q=el.value;if(!e.isComposing)redrawQ();return}if(!S.ed)return;
+ if(el.dataset.p){const k=el.dataset.p.split('.');let o=S.ed;while(k.length>1)o=o[k.shift()];o[k[0]]=el.type==='checkbox'?el.checked:el.value;mark()}
+ else if(el.dataset.ck){(S.ed.res[el.dataset.ck]=S.ed.res[el.dataset.ck]||{}).r=el.value;mark()}else if(el.dataset.cn){(S.ed.res[el.dataset.cn]=S.ed.res[el.dataset.cn]||{}).note=el.value;mark()}
+ else if(el.dataset.eq){const n=el.dataset.eq;S.ed.equipOff=S.ed.equipOff.filter(x=>x!==n);if(!el.checked)S.ed.equipOff.push(n);mark()}
+ else if(el.dataset.rule){const r=S.ed.ruleEdit[el.dataset.rule]=S.ed.ruleEdit[el.dataset.rule]||{},k=el.dataset.k;r[k]=k==='off'?!el.checked:k==='lead'?+el.value||0:el.value.split(/[,，、\s]+/).filter(Boolean).map(Number);mark()}});
+function redrawQ(){render();const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+document.addEventListener('compositionend',e=>{if(e.target.id==='q'){S.q=e.target.value;redrawQ()}});
+document.addEventListener('change',e=>{if(e.target.id==='ck'){S.ck=e.target.value;render()}if(e.target.id==='cm'&&e.target.value){S.cm=e.target.value;render()}if(e.target.dataset.re)keep()});
+window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+(async()=>{render();const h=await IDB.get('root').catch(()=>null);if(h)await useRoot(h,false)})();
+</script></body></html>
