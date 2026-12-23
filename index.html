@@ -44,7 +44,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#51606f}
 <div id="bars"></div><nav id="nav"></nav><main id="app"></main>
 <div id="pv"><div id="pvbar"><b>列印預覽</b><span id="pvn"></span><span class="sp"></span><button class="btn" data-a="print">🖨 列印／存成 PDF</button><button class="btn o" data-a="pvclose">關閉</button></div><div id="pvb"></div></div>
 <script>
-const APPVER='v0.1.0';
+const APPVER='v0.1.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -185,7 +185,12 @@ function dialog(html,onOk,ok){return new Promise(res=>{const m=document.createEl
  const go=async()=>{const v=await onOk(m);if(v!==false&&v!==undefined){m.remove();res(v)}};
  m.addEventListener('keydown',e=>{if(e.key==='Escape'){m.remove();res(null)}if(e.key==='Enter'&&!e.isComposing&&e.target.tagName==='INPUT'){e.preventDefault();go()}});
  m.addEventListener('click',e=>{const x=e.target.dataset.x;if(x==='c'){m.remove();res(null)}if(x==='ok')go()})})}
-const pickFiles=(accept,multi)=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';i.multiple=!!multi;i.onchange=()=>res([...i.files]);i.click()});
+const pickFiles=(accept,multi)=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';i.multiple=!!multi;i.onchange=()=>res([...i.files]);i.oncancel=()=>res([]);i.click()});
+
+/* v0.1.1 先取得寫入權限再選檔：選檔視窗會用掉「使用者點擊」，之後就不能再要求權限 */
+async function pickFilesW(accept,multi){
+ if(await withTimeout(S.root.queryPermission({mode:'readwrite'}),6000,'權限查詢')==='granted')return pickFiles(accept,multi);
+ await ensureW();return await dialog('<h3>已取得寫入權限</h3><p>請按「選擇檔案」繼續。</p>',()=>pickFiles(accept,multi),'選擇檔案')||[]}
 
 /* ---------- 工作與期限 ---------- */
 const rules=()=>RULES.map(r=>({...r,...(S.set.ruleEdit[r.id]||{})})).filter(r=>!r.off);
@@ -373,8 +378,8 @@ const A={
  rowadd:b=>{S.ed[b.dataset.l].push(NEW[b.dataset.l]());mark();keep()},rowdel:b=>{if(b.dataset.l==='zones'&&S.ed.zones.length<2){alert('至少要有 1 個區域。');return}S.ed[b.dataset.l].splice(+b.dataset.i,1);mark();keep()},
  up:b=>{const i=+b.dataset.i,L=S.ed.roster;if(i){[L[i-1],L[i]]=[L[i],L[i-1]];mark();keep()}},
  trroster:()=>{if(confirm('用目前編組取代這次的名單？出席勾選會清掉。')){S.ed.roster=fromRoster();mark();keep()}},allin:()=>{[...S.ed.roster,...S.ed.extra].forEach(p=>p.in=true);mark();keep()},
- photo:async b=>{const[f]=await pickFiles('image/*');if(!f)return;await guard(async()=>{const n='p'+uid()+'.jpg';await saveFile(S.ed.id,await shrink(f),n);S.ed.photos[+b.dataset.i].f=n});mark();keep()},
- fadd:async()=>{const L=await pickFiles('',true);await guard(async()=>{for(const f of L)S.ed.files.push(await saveFile(S.ed.id,f))});mark();keep()},
+ photo:async b=>{let f;if(!await guard(async()=>{[f]=await pickFilesW('image/*')})||!f)return;await guard(async()=>{const n='p'+uid()+'.jpg';await saveFile(S.ed.id,await shrink(f),n);S.ed.photos[+b.dataset.i].f=n});mark();keep()},
+ fadd:async()=>{let L=[];if(!await guard(async()=>{L=await pickFilesW('',true)})||!L.length)return;await guard(async()=>{for(const f of L)S.ed.files.push(await saveFile(S.ed.id,f))});mark();keep()},
  fopen:async b=>{try{const f=await getFile(b.dataset.d,b.dataset.f),u=URL.createObjectURL(f);if(/\.(pdf|jpe?g|png)$/i.test(f.name)&&window.open(u,'_blank'))return;const a=document.createElement('a');a.href=u;a.download=f.name;a.click()}catch(e){alert('開不了檔案：'+e.message)}},
  pr:b=>{const k=b.dataset.k,t=S.ed;const P={notice:()=>pReport(t,0),rep:()=>pReport(t,1),cover:()=>pCover(t),course:()=>pCourse(t),sign:()=>pSign(t),photo:()=>pPhoto(t),min:()=>pMin(t),msign:()=>pSign(t,1),set:()=>pReport(t,1)+pCover(t)+pCourse(t)+pSign(t)+pPhoto(t),roster:pRoster,contacts:pContacts};return preview(P[k]())},
  prchk:b=>preview(pCheck(S.recs[b.dataset.id])),print:()=>window.print(),pvclose:()=>{$('#pv').classList.remove('on');$('#pvb').innerHTML=''},
@@ -393,7 +398,7 @@ const A={
  docnew:async()=>{let fs=[];const r=await dialog(`<h3>加入文件</h3><label class="f">類別<select id="o1">${DCAT.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">名稱<input id="o2"></label><label class="f">文件日期<input type="date" id="o3" value="${today()}"></label><label class="f">檔案<input type="file" id="o4" multiple></label>`,m=>{fs=[...m.querySelector('#o4').files];const t=m.querySelector('#o2').value.trim();return t&&fs.length?{cat:m.querySelector('#o1').value,title:t,date:m.querySelector('#o3').value}:false},'加入');if(r){await guard(async()=>{const id='doc_'+uid(),files=[];for(const f of fs)files.push(await saveFile(id,f));await saveRec({id,type:'doc',...r,files})});render()}},
  docdel:async b=>{if(confirm('從清單移除這份文件？檔案本身會留在資料夾。'))await guard(()=>saveRec({...S.recs[b.dataset.id],deleted:true}));render()},
  blank:async()=>{if(await guard(()=>saveSet(DEFSET())))await loadAll()},
- import:async()=>{const[f]=await pickFiles('.json');if(!f)return;let j;try{j=JSON.parse((await f.text()).replace(/^\uFEFF/,''))}catch(e){alert('檔案格式錯誤。');return}if(!j||j.app!=='fire-init'||!j.settings||!Array.isArray(j.records)||j.records.some(r=>!/^[A-Za-z0-9_-]+$/.test(r.id||''))){alert('這不是初始資料檔。');return}
+ import:async()=>{let f;if(!await guard(async()=>{[f]=await pickFilesW('.json')})||!f)return;let j;try{j=JSON.parse((await f.text()).replace(/^\uFEFF/,''))}catch(e){alert('檔案格式錯誤。');return}if(!j||j.app!=='fire-init'||!j.settings||!Array.isArray(j.records)||j.records.some(r=>!/^[A-Za-z0-9_-]+$/.test(r.id||''))){alert('這不是初始資料檔。');return}
   if(await guard(async()=>{const s=Object.assign(DEFSET(),j.settings);s.updatedAt='';await saveSet(s);for(const r of j.records)await saveRec({...r,updatedAt:''})}))await loadAll()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b)});
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){S.q=el.value;if(!e.isComposing)redrawQ();return}if(!S.ed)return;
