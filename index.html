@@ -39,12 +39,16 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#51606f}
 .pg.land{width:210mm}.pg .photo{height:98mm;padding:2mm}.pg .photo img{max-width:100%;max-height:94mm;display:block;margin:auto}
 @media(max-width:800px){.kpi,.steps{grid-template-columns:repeat(2,1fr)}main{padding:10px}.scroll{overflow-x:auto}}
 @media print{@page{size:A4;margin:0}body{background:#fff}body>*:not(#pv){display:none!important}#pv{position:static;display:block!important;background:#fff;overflow:visible}#pvbar{display:none}.pg{margin:0;break-after:page;width:210mm;min-height:0;height:296.5mm;overflow:hidden}.pg:last-child{break-after:auto}}
+#play{position:fixed;inset:0;background:#fff;z-index:80;padding:4vh 6vw 9vh;overflow:auto;font-size:clamp(20px,2.7vw,46px);line-height:1.5}#play h1{font-size:1.55em;color:#7f1d1d;margin:.1em 0 .5em;line-height:1.25}#play .pt{font-size:.55em;color:#5d6b7a}
+#play li{margin-bottom:.35em}#play ul,#play ol{padding-left:1.2em;margin:.2em 0}#play .ok{background:#dcfce7;font-weight:700}#play .why{background:#f0fdf4;border-left:6px solid #16a34a;padding:.3em .6em}#play .dyn{font-size:.72em}#play table{font-size:1em}#play th{font-size:.9em;white-space:nowrap}
+#play .pn{background:#fff7e0;border:1px solid #eccd7a;border-radius:8px;padding:.5em .8em;font-size:.6em;margin-top:.6em}#play .pf{position:fixed;left:0;right:0;bottom:0;background:#f6f8fa;border-top:1px solid #d5dbe3;padding:8px 6vw;display:flex;gap:10px;align-items:center;font-size:15px}#play .ps{flex:1;font-size:13px;color:#5d6b7a}#play .pf button{border:1px solid #c5ced9;background:#fff;border-radius:6px;padding:6px 14px}
+.law{white-space:pre-wrap}.hand ul{margin:0;padding-left:7mm}.hand .law{font-size:11pt;line-height:1.4}.pg.handp td,.pg.handp th{font-size:10.5pt;padding:1mm}
 </style></head><body>
 <header><h1>🧯 消防管理系統 <small id="ver"></small></h1><span class="pill" id="where" style="display:none"></span><span class="sp"></span><span id="hdr" class="row"></span></header>
 <div id="bars"></div><nav id="nav"></nav><main id="app"></main>
 <div id="pv"><div id="pvbar"><b>列印預覽</b><span id="pvn"></span><span class="sp"></span><button class="btn" data-a="print">🖨 列印／存成 PDF</button><button class="btn o" data-a="pvclose">關閉</button></div><div id="pvb"></div></div>
 <script>
-const APPVER='v0.2.0';
+const APPVER='v0.3.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -105,6 +109,8 @@ const LAWS=[
  {id:'a13',t:'消防法 第 13 條',v:'113/11/29 修正',s:'一定規模以上建築物，管理權人要遴用防火管理人、訂定消防防護計畫並報備查。防火管理人遴用次日起 15 日內報備查，異動亦同。防火管理人須為管理或監督層次、受訓領有合格證書，並定期複訓。',use:'防火管理人異動、計畫變更、複訓',u:MOJ+'D0120001'},
  {id:'a38',t:'消防法 第 38 條（檢修罰則）',v:'113/11/29 修正',s:'管理權人未依規定定期檢修：1 萬元以上 5 萬元以下罰鍰，並通知限期改善；屆期未改善可按次處罰。',use:'檢修申報',u:MOJ+'D0120001'},
  {id:'a40',t:'消防法 第 40 條（防火管理罰則）',v:'113/11/29 修正',s:'平時未報備查，或未依計畫執行防火管理業務（含訓練）：先通知限期改善，屆期未改善，罰管理權人 2 萬元以上 10 萬元以下。發生火災時未依計畫執行：直接罰 2 萬元以上 30 萬元以下。營業場所未遴用防火管理人訂計畫，或未訂施工中計畫：直接罰 2 萬元以上 30 萬元以下。罰後仍不改善可按次處罰，並得停業或停止使用 30 日以下。',use:'全部防火管理工作',u:MOJ+'D0120001',w:'被罰的是管理權人，不是防火管理人。'},
+ {id:'a21',t:'消防法 第 21-1、21-2、43-1 條（工廠火災資訊）',v:'113/11/29 修正，114/06/01 施行',s:'工廠火災時，管理權人要提供平面配置圖、化學品種類數量位置圖，並立即派專人到場協助。對公告範圍內的危害性化學品，要設危害風險標示板並即時更新。未提供平面圖或不實：5 萬～300 萬元；未提供化學品資訊或不實：10 萬～500 萬元；未派專人：50 萬～1,000 萬元（場所無化學品：5 萬～300 萬元）；標示板不符：2 萬～150 萬元。',use:'化學品清單與位置圖、演練',u:MOJ+'D0120001',w:'公司的溶劑、油漆是否屬公告範圍，還沒有確認，請用化學品清單問分隊。'},
+ {id:'a35',t:'消防法 第 35 條（火災致死傷的刑責）',v:'113/11/29 修正',s:'一定規模以上建築物未訂消防防護計畫，或未依計畫執行避難引導，發生火災致人於死：管理權人 1 年以上 7 年以下有期徒刑，得併科 100 萬～500 萬元罰金；致重傷：6 個月以上 5 年以下，得併科 50 萬～250 萬元罰金。',use:'編組訓練、避難引導',u:MOJ+'D0120001'},
  {id:'r5',t:'消防法施行細則 第 5 條',v:'113/01/22 修正',s:'消防防護計畫的內容。員工 10 人以上至少編滅火、通報、避難引導班；50 人以上增編安全防護班、救護班。防火避難設施每月至少自行檢查 1 次。滅火、通報、避難訓練每半年至少 1 次、每次不少於 4 小時，並事先通報主管機關。',use:'每半年訓練、每月檢查、編組',u:MOJ+'D0120002',w:'公司舊表單寫的「第 15 條」是修正前的條號，現在是第 5 條。訓練和「防災應變之教育訓練」是分開的兩款，只上課不能直接抵訓練。'},
  {id:'notice',t:'消防機關辦理防火管理業務注意事項 第 3、4 點',v:'109/07/03 修正',s:'訓練 10 日前填「自衛消防編組訓練計畫提報表」向消防機關提出，郵寄以郵戳為憑；訓練結束翌日起 14 日內提報成果備查。施工中消防防護計畫於開工 3 日前提報。防火管理人異動、計畫製定或變更各有指定提報表。',use:'訓練前提報、送訓練成果、異動、施工',u:'https://law.nfa.gov.tw/MOBILE/law.aspx?LSID=FL044064',w:'這是消防署規範消防機關受理作業的行政規定，沒有寫逾期怎麼補；來不及 10 日前提報時，請先問轄區分隊。'},
  {id:'fine',t:'消防安全檢查違法案件處理注意事項（防火管理裁處基準）',v:'114/05/27 修正',s:'消防法第 40 條第 3 項的裁處上限：嚴重違規第 1 次 5 萬元、第 2 次 8 萬元、第 3 次起 10 萬元；一般違規第 1 次 3 萬元、第 2 次 6 萬元、第 3 次起 10 萬元。下限都是 2 萬元。',use:'了解違規後果',u:'https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg031097/ch02/type2/gov10/num2/Eg.pdf'},
@@ -117,7 +123,7 @@ const LAWS=[
 const LAWV='2026-12-23';
 /* v0.2.0 自動查核：GitHub 每月 5 日更新同網站的 laws.json。KNOWN＝內建摘要依據的版本 */
 const KNOWN={D0120001:'20241129',D0120002:'20240122',D0120054:'20260225',D0120079:'20240202'};
-const LAWOF={D0120001:['a9','a13','a38','a40'],D0120002:['r5','r6'],D0120054:['insp'],D0120079:['mgr']};
+const LAWOF={D0120001:['a9','a13','a21','a35','a38','a40'],D0120002:['r5','r6'],D0120054:['insp'],D0120079:['mgr']};
 const ymd8=s=>/^\d{8}$/.test(s||'')?(+s.slice(0,4)-1911)+'/'+s.slice(4,6)+'/'+s.slice(6):'—';
 async function loadLaws(){S.laws=null;S.lawsErr='';try{const r=await withTimeout(fetch('laws.json',{cache:'no-store'}),8000,'讀取法規查核');if(r.status===404){S.lawsErr='還沒有自動查核紀錄';return}if(!r.ok)throw new Error('HTTP '+r.status);const j=await withTimeout(r.json(),8000,'讀取法規查核');if(!j||j.app!=='fire-laws'||!j.laws||!isD(String(j.checkedAt||'').slice(0,10)))throw new Error('格式不符');S.laws=j}catch(e){S.lawsErr='讀不到自動查核結果（'+e.message+'）'}}
 const ackOf=c=>{const a=(S.set.lawAck||{})[c]||'';return a>(KNOWN[c]||'')?a:KNOWN[c]||''};
@@ -127,7 +133,7 @@ function lawNews(){if(!S.laws||!S.set)return[];return Object.entries(S.laws.laws
 const lawAge=()=>S.laws?diffD(String(S.laws.checkedAt).slice(0,10),today()):null;
 
 const DEFSET=()=>({app:'fire-settings',v:1,site:{name:'',addr:'',tel:'',owner:'',fire:'',branch:'',branchTel:'',room:''},mgr:{name:'',title:'',cert:'',trained:''},startDate:today().slice(0,8)+'01',
- roster:[],planRoster:[],planDate:'',zones:[{id:'z1',name:'全區',who:''}],equipOff:[],contacts:[],gear:[],laws:[],lawChecked:{},lawAck:{},ruleEdit:{},reviewDays:10,resultDays:14,noticeDays:10,issueDays:14,updatedAt:'',updatedBy:''});
+ roster:[],planRoster:[],planDate:'',zones:[{id:'z1',name:'全區',who:''}],equipOff:[],contacts:[],gear:[],matHide:[],laws:[],lawChecked:{},lawAck:{},ruleEdit:{},reviewDays:10,resultDays:14,noticeDays:10,issueDays:14,updatedAt:'',updatedBy:''});
 const S={root:null,perm:'',loading:false,err:'',set:null,setState:'',shared:null,bad:[],recs:{},who:null,view:'home',year:new Date().getFullYear(),ed:null,edKind:'',dirty:false,sel:'',q:'',ck:'evac',cm:''};
 const recs=t=>Object.values(S.recs).filter(r=>r.type===t&&!r.deleted);
 const isAdmin=()=>!!(S.who&&S.who.admin);
@@ -152,7 +158,7 @@ async function loadAll(){S.loading=true;S.bad=[];render();
   if(rd)for await(const[n,h]of rd.entries()){if(h.kind!=='file'||!/\.json$/i.test(n))continue;
    const r=await readJSON(rd,n,'fire-rec');if(r.state!=='ok'){S.bad.push(['records/'+n,r.err||'讀不到']);continue}
    if(r.data.id+'.json'!==n){S.bad.push(['records/'+n,'檔名與內容不符，可能是 OneDrive 衝突副本，已略過']);continue}out[r.data.id]=r.data}
-  S.recs=out;checkWho();await loadLaws();
+  S.recs=out;checkWho();await Promise.all([loadLaws(),loadMat()]);
  }catch(e){S.err='讀取資料夾失敗：'+e.message;S.setState='bad'}
  S.loading=false;render()}
 /* 重新整理後，用最新共用設定再查一次身分 */
@@ -229,7 +235,7 @@ function tasks(to,from){const s=S.set,L=[],a=from||s.startDate;const st=s.startD
 const col=x=>x.done?'g':x.due<today()?'r':diffD(today(),x.due)<=x.lead?'y':'';
 const colTxt=x=>{if(x.done)return'已完成';const n=diffD(today(),x.due);return n<0?`逾期 ${-n} 天`:n===0?'今天到期':`剩 ${n} 天`};
 /* ---------- 畫面 ---------- */
-const VIEWS=[['home','首頁'],['cal','年度行事曆'],['train','訓練'],['check','檢查表'],['roster','編組與人員'],['law','法規'],['doc','文件庫'],['set','設定']];
+const VIEWS=[['home','首頁'],['cal','年度行事曆'],['train','訓練'],['mat','教材'],['check','檢查表'],['roster','編組與人員'],['law','法規'],['doc','文件庫'],['set','設定']];
 const dis=()=>isAdmin()&&S.setState==='ok'?'':'disabled';
 const inp=(p,v,a='')=>`<input class="w" data-p="${esc(p)}" value="${esc(v)}" ${a} ${dis()}>`;
 const txa=(p,v,a='')=>`<textarea data-p="${esc(p)}" ${a} ${dis()}>${esc(v)}</textarea>`;
@@ -246,7 +252,7 @@ function render(){$('#ver').textContent=APPVER;const w=$('#where');w.style.displ
  if(!S.root||S.perm!=='ok'){a.innerHTML=`<div class="card"><h2>開始使用</h2>${S.root?`<p>上次的資料夾「${esc(S.root.name)}」需要重新授權。</p><button class="btn" data-a="regrant">授權讀取</button> `:'<p>請選擇 SharePoint 同步的資料夾：<b>Service System → 85_消防管理</b></p>'}<button class="btn ${S.root?'o':''}" data-a="pick">📁 選擇資料夾</button></div>`;return}
  if(S.setState==='bad'){a.innerHTML='<div class="card">設定檔讀不到，請看上方的還原步驟。</div>';return}
  if(S.setState==='missing'){a.innerHTML=`<div class="card"><h2>這個資料夾還沒有資料</h2><p>先用管理者登入，再匯入初始資料檔。</p><div class="row">${S.who?'':'<button class="btn" data-a="login">🔑 登入</button>'}<button class="btn" data-a="import" ${isAdmin()?'':'disabled'}>📥 匯入初始資料檔</button><button class="btn o" data-a="blank" ${isAdmin()?'':'disabled'}>從空白開始</button></div></div>`;return}
- a.innerHTML=({home:vHome,cal:vCal,train:vTrain,check:vCheck,roster:vRoster,law:vLaw,doc:vDoc,set:vSet})[S.view]();hydrate(a)}
+ a.innerHTML=({home:vHome,cal:vCal,train:vTrain,check:vCheck,roster:vRoster,law:vLaw,mat:vMat,doc:vDoc,set:vSet})[S.view]();hydrate(a)}
 
 function taskBtns(x){if(x.go)return `<button class="btn o s" data-a="goto" data-k="${esc(x.key)}">前往</button>`;
  if(!isAdmin())return'';if(x.ev)return `<button class="btn s" data-a="evdone" data-id="${esc(x.ev.id)}">${x.done?'改回未完成':'完成'}</button> <button class="btn o s" data-a="evedit" data-id="${esc(x.ev.id)}">修改</button>`;
@@ -275,7 +281,7 @@ function vTrainEd(t){const h=hours(t),df=rosterDiff(t.roster),st=t.stages||{};
  <div class="card"><h2>進度</h2><div class="steps">${STG.map(([k,n])=>{const d=st[k],due=isD(t.date)||k==='notice'?stageDue(t,k):'',x={done:!!d,due:due||'9999-12-31',lead:20};return `<div class="step ${t.history&&!d?'':col(x)}"><b>${n}</b><div class="hint">${d?'完成：'+esc(d.at)+(d.note?'<br>'+esc(d.note):''):due?`期限 ${esc(due)}（${t.history?'歷史紀錄':colTxt(x)}）`:'排定日期後計算'}</div><button class="btn ${d?'o':''} s" data-a="stage" data-k="${k}" ${dis()}>${d?'取消完成':'標示完成'}</button></div>`}).join('')}</div>
  ${isD(t.date)&&!st.notice&&!t.history&&diffD(today(),t.date)<+S.set.noticeDays?`<div class="warn">⚠ 距離訓練日已不足 ${esc(S.set.noticeDays)} 天。請先電話聯絡 ${esc(S.set.site.branch)} ${esc(S.set.site.branchTel)}，確認補提報方式。</div>`:''}</div>
  <div class="card"><h2>基本資料</h2><div class="grid">${F('訓練日期',inp('date',t.date,'type="date"'))}${F('前次訓練日期',inp('prev',t.prev,'type="date"'))}${F('種類',`<select data-p="kind" ${dis()}>${['白天人員之訓練','夜間人員之訓練','全體人員之訓練'].map(x=>`<option ${x===t.kind?'selected':''}>${x}</option>`).join('')}</select>`)}${F('派員指導',`<select data-p="guide" ${dis()}><option ${t.guide!=='要'?'selected':''}>不要</option><option ${t.guide==='要'?'selected':''}>要</option></select>`)}${F('消防車支援（輛，0＝不要）',inp('truck',t.truck,'type="number" min="0"'))}${F('預計參加人數（提報用）',inp('plan',t.plan,'type="number" min="0"'))}</div>${F('其他',inp('other',t.other))}</div>
- <div class="card scroll"><h2>課程表</h2><table><tr><th>課程內容</th><th style="width:130px">開始</th><th style="width:130px">結束</th><th>備考</th><th></th></tr>${t.course.map((c,i)=>`<tr><td>${inp(`course.${i}.t`,c.t)}</td><td>${inp(`course.${i}.a`,c.a,'type="time" data-re="1"')}</td><td>${inp(`course.${i}.b`,c.b,'type="time" data-re="1"')}</td><td>${inp(`course.${i}.n`,c.n)}</td><td><button class="btn o s" data-a="rowdel" data-l="course" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><button class="btn o s" data-a="rowadd" data-l="course" ${dis()}>＋ 加一節</button>
+ <div class="card scroll"><h2>課程表</h2><table><tr><th>課程內容</th><th style="width:130px">開始</th><th style="width:130px">結束</th><th>備考</th><th></th></tr>${t.course.map((c,i)=>`<tr><td>${inp(`course.${i}.t`,c.t)}</td><td>${inp(`course.${i}.a`,c.a,'type="time" data-re="1"')}</td><td>${inp(`course.${i}.b`,c.b,'type="time" data-re="1"')}</td><td>${inp(`course.${i}.n`,c.n)}</td><td><button class="btn o s" data-a="rowdel" data-l="course" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><button class="btn o s" data-a="rowadd" data-l="course" ${dis()}>＋ 加一節</button> <button class="btn s" data-a="course4" ${dis()}>帶入 4 小時課程（13:00～17:20）</button> <button class="btn o s" data-a="go" data-v="mat">📚 上課教材</button>
  <div class="${h<240?'warn':'hint'}">課程合計 ${hm(h)}（不含休息）。${h<240?'⚠ 不足 4 小時。法規是每次不得少於 4 小時，請加長課程，或先問分隊休息時間能不能計入。':''}</div></div>
  <div class="card scroll"><h2>參加人員（出席 ${joined(t)} 人）</h2>${df.length?`<div class="warn">和報備查的防護計畫編組不同：${df.map(esc).join('；')}。簽到表會自動勾「於本次辦理人員異動」。</div>`:''}<table><tr><th>班別</th><th>職務</th><th>姓名</th><th>備註</th><th>出席</th></tr>${t.roster.map((p,i)=>`<tr><td>${esc(p.ban)}</td><td>${esc(p.role)}</td><td>${esc(p.name)}</td><td>${inp(`roster.${i}.note`,p.note)}</td><td><input type="checkbox" data-p="roster.${i}.in" data-re="1" ${p.in?'checked':''} ${dis()}></td></tr>`).join('')}${t.extra.map((p,i)=>`<tr><td colspan="2">其他參加人員</td><td>${inp(`extra.${i}.name`,p.name)}</td><td>${inp(`extra.${i}.note`,p.note)}</td><td><input type="checkbox" data-p="extra.${i}.in" data-re="1" ${p.in?'checked':''} ${dis()}> <button class="btn o s" data-a="rowdel" data-l="extra" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><div class="row" style="margin-top:8px"><button class="btn o s" data-a="rowadd" data-l="extra" ${dis()}>＋ 加其他人員</button><button class="btn o s" data-a="trroster" ${dis()}>重新帶入目前編組</button><button class="btn o s" data-a="allin" ${dis()}>全部出席</button></div></div>
  <div class="card"><h2>成果照片</h2><div class="ph">${t.photos.map((p,i)=>`<div>${p.f?`<img data-d="${esc(t.id)}" data-f="${esc(p.f)}" alt="${esc(p.t)}">`:'<div class="hint" style="height:165px;display:grid;place-items:center;background:#f1f4f8">還沒有照片</div>'}<div style="margin:6px 0">${inp(`photos.${i}.t`,p.t)}</div><button class="btn o s" data-a="photo" data-i="${i}" ${dis()}>${p.f?'換照片':'選照片'}</button> <button class="btn o s" data-a="rowdel" data-l="photos" data-i="${i}" ${dis()}>移除</button></div>`).join('')}</div><button class="btn o s" style="margin-top:8px" data-a="rowadd" data-l="photos" ${dis()}>＋ 加一格</button></div>
@@ -366,7 +372,7 @@ async function preview(h){$('#pvb').innerHTML=h;const s=S.set.site,miss=[];if(!s
 function mark(){S.dirty=true;const d=$('#dirty');if(d)d.textContent='● 尚未儲存'}
 const leave=()=>!S.dirty||confirm('有修改還沒儲存，要放棄嗎？');
 function clr(){S.ed=null;S.edKind='';S.dirty=false}
-function go(v){if(!leave())return false;clr();S.view=v;render();scrollTo(0,0);return true}
+function go(v){if(!leave())return false;clr();S.view=v;S.unit='';render();scrollTo(0,0);return true}
 const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
 const NEW={course:()=>({t:'',a:'',b:'',n:''}),extra:()=>({name:'',note:'',in:true}),photos:()=>({t:'',f:''}),roster:()=>({ban:'滅火班',role:'成員',name:'',note:''}),contacts:()=>({}),gear:()=>({n:'',q:'',p:''}),zones:()=>({id:'z'+uid(),name:'',who:''})};
 const findTask=k=>tasks(addD(today(),1500),S.set.startDate).find(x=>x.key===k)||tasks(S.year+'-12-31',S.year+'-01-01').find(x=>x.key===k);
@@ -431,5 +437,50 @@ function redrawQ(){render();const q=$('#q');if(q){q.focus();q.setSelectionRange(
 document.addEventListener('compositionend',e=>{if(e.target.id==='q'){S.q=e.target.value;redrawQ()}});
 document.addEventListener('change',e=>{if(e.target.id==='ck'){S.ck=e.target.value;render()}if(e.target.id==='cm'&&e.target.value){S.cm=e.target.value;render()}if(e.target.dataset.re)keep()});
 window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+/* ---------- v0.3.0 教材：內建 materials.json（同網站，可單獨更新）＋公司自己加的（records type mat） ---------- */
+async function loadMat(){S.mat=null;S.matErr='';try{const r=await withTimeout(fetch('materials.json',{cache:'no-store'}),8000,'讀取教材');if(!r.ok)throw new Error('HTTP '+r.status);const j=await withTimeout(r.json(),8000,'讀取教材');if(!j||j.app!=='fire-materials'||!Array.isArray(j.units))throw new Error('格式不符');S.mat=j}catch(e){S.matErr='讀不到內建教材（'+e.message+'）'}}
+const https=u=>/^https:\/\//.test(u||'');
+const tok=s=>String(s??'').replace(/\{(公司|地址|電話|分隊)\}/g,(m,k)=>({公司:S.set.site.name,地址:S.set.site.addr,電話:S.set.site.tel,分隊:S.set.site.branch})[k]||'＿＿＿');
+/* 自己的教材：一行一點；=== 開頭是新的一頁標題；> 開頭是講師備註 */
+function parseOwn(t){const P=[];let c=null;for(const l of String(t||'').split(/\r?\n/)){const x=l.trim();if(!x)continue;if(/^=+/.test(x)){c={h:x.replace(/^=+\s*/,''),b:[],n:''};P.push(c);continue}if(!c){c={h:'',b:[],n:''};P.push(c)}if(x[0]==='>')c.n+=(c.n?'\n':'')+x.slice(1).trim();else c.b.push(x.replace(/^[-•・]\s*/,''))}return P}
+const toText=u=>u.slides.map(p=>'=== '+tok(p.h)+'\n'+(p.b||[]).map(b=>'- '+tok(b)).join('\n')+(p.n?'\n> '+p.n.replace(/\n/g,'\n> '):'')).join('\n\n');
+function units(){const own=recs('mat').map(r=>({id:r.id,t:r.title,min:+r.min||0,kind:r.kind,date:String(r.updatedAt||'').slice(0,10),slides:parseOwn(r.text).map((p,i)=>i?p:{...p,src:(r.links||[]).filter(l=>https(l[1]))}),own:r}));
+ const hide=S.set.matHide||[];return[...((S.mat&&S.mat.units)||[]).map(u=>({...u,hid:hide.includes(u.id)})),...own]}
+function dynHtml(d){const s=S.set;if(d==='roster')return `<table>${BANS.map(b=>[b,s.roster.filter(p=>p.ban===b&&p.name)]).filter(x=>x[1].length).map(([b,L])=>`<tr><th>${b}</th><td>${L.map(p=>`<b>${esc(p.name)}</b>${p.role==='成員'?'':'（'+esc(p.role)+'）'}${p.note?` <small>${esc(p.note)}</small>`:''}`).join('、')}</td></tr>`).join('')||'<tr><td>還沒填編組</td></tr>'}</table>`;
+ if(d==='gear')return `<table><tr><th>裝備</th><th>數量</th><th>放在哪裡</th></tr>${s.gear.map(g=>`<tr><td>${esc(g.n)}</td><td>${esc(g.q)}</td><td>${esc(g.p)}</td></tr>`).join('')}</table>`;
+ const m=/^law:([A-Z]\d{7}):(.+)$/.exec(d||'');if(m){const l=S.laws&&S.laws.laws[m[1]],t=l&&l.articles&&l.articles[m[2]];return t?`<p><b>${esc(l.name)} ${esc(m[2])}</b>（${ymd8(l.modified)} 修正）</p><div class="law">${esc(t)}</div>`:'<p>現在讀不到條文，請開下面的官方連結。</p>'}return''}
+const slideBody=p=>`${p.dyn?dynHtml(p.dyn):''}${(p.b||[]).length?`<ul>${p.b.map(b=>`<li>${esc(tok(b))}</li>`).join('')}</ul>`:''}`;
+const srcHtml=p=>(p.src||[]).filter(x=>https(x[1])).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener noreferrer">${esc(x[0]||x[1])}</a>`).join('　');
+function vMat(){const L=units(),m=S.mat,old=m&&diffD(String(m.updatedAt).slice(0,10),today())>200,sel=L.find(u=>u.id===S.unit);
+ if(sel)return `<div class="row" style="margin-bottom:10px"><button class="btn o" data-a="matback">← 教材清單</button><b style="font-size:20px">${esc(sel.t)}</b><span class="sp"></span><button class="btn" data-a="play" data-u="${esc(sel.id)}">▶ 投影</button><button class="btn o" data-a="matprint" data-u="${esc(sel.id)}">🖨 講義</button>${sel.own?`<button class="btn o" data-a="matedit" data-id="${esc(sel.id)}" ${dis()}>修改</button>`:`<button class="btn o" data-a="matcopy" data-u="${esc(sel.id)}" ${dis()}>複製成公司版再修改</button>`}</div>
+  ${sel.slides.map((p,i)=>`<div class="card"><div class="row"><h2 style="margin:0">${i+1}. ${esc(tok(p.h))}</h2><span class="sp"></span><button class="btn o s" data-a="play" data-u="${esc(sel.id)}" data-i="${i}">從這頁投影</button></div>${slideBody(p)}${p.n?`<div class="warn"><b>講師備註：</b>${nl(p.n)}</div>`:''}${srcHtml(p)?`<p class="hint">來源：${srcHtml(p)}</p>`:''}</div>`).join('')}${sel.own&&(sel.own.files||[]).length?`<div class="card"><h2>檔案</h2>${sel.own.files.map(f=>`<button class="btn o s" data-a="fopen" data-d="${esc(sel.id)}" data-f="${esc(f)}">📄 ${esc(f)}</button>`).join(' ')}</div>`:''}`;
+ return `<div class="card"><div class="row"><h2 style="margin:0">上課教材</h2>${m?`<span class="tag ${old?'y':'g'}">內建教材 ${esc(m.updatedAt)}${old?'，請更新':''}</span>`:`<span class="tag y">${esc(S.matErr||'沒有內建教材')}</span>`}<span class="sp"></span><button class="btn" data-a="matnew" ${dis()}>＋ 加自己的教材</button></div><p class="hint">按「投影」全螢幕上課：→ 下一頁、← 上一頁、N 顯示講師備註、Esc 結束。編組、裝備、地址和第 5 條條文會自動帶入最新資料。</p>
+ <div class="row"><button class="btn" data-a="playall" ${m?'':'disabled'}>▶ 投影全部上課單元（${L.filter(u=>!u.hid&&/^上課/.test(u.kind)).reduce((a,u)=>a+(+u.min||0),0)} 分）</button><button class="btn o" data-a="quizprint" data-k="0" ${m?'':'disabled'}>🖨 測驗卷</button><button class="btn o" data-a="quizprint" data-k="1" ${m?'':'disabled'}>🖨 測驗解答</button><button class="btn o" data-a="play" data-u="quiz" ${m?'':'disabled'}>▶ 搶答投影</button></div></div>
+ <div class="card scroll"><table><tr><th>單元</th><th>類型</th><th>時間</th><th>頁數</th><th>更新</th><th></th></tr>${L.map(u=>`<tr style="${u.hid?'opacity:.5':''}"><td><button class="ci" style="font-size:15px;font-weight:700" data-a="matopen" data-u="${esc(u.id)}">${esc(u.t)}</button>${u.own?'<span class="tag">公司自訂</span>':''}</td><td>${esc(u.kind)}</td><td>${esc(u.min)} 分</td><td>${u.slides.length}</td><td>${esc(u.date)}</td><td style="white-space:nowrap"><button class="btn s" data-a="play" data-u="${esc(u.id)}">▶ 投影</button> ${u.own?'':`<button class="btn o s" data-a="mathide" data-u="${esc(u.id)}" ${dis()}>${u.hid?'重新使用':'不使用'}</button>`}</td></tr>`).join('')}</table></div>
+ ${m?`<div class="card"><h2>政府網站與延伸教材</h2><ul>${(m.links||[]).filter(l=>https(l[1])).map(l=>`<li><a href="${esc(l[1])}" target="_blank" rel="noopener noreferrer">${esc(l[0])}</a></li>`).join('')}</ul></div>`:''}`}
+/* 投影 */
+const PL={L:[],i:0,note:false,ans:false};
+function play(L,i){if(!L.length)return;PL.L=L;PL.i=i||0;PL.ans=false;let d=$('#play');if(!d){d=document.createElement('div');d.id='play';document.body.appendChild(d);if(d.requestFullscreen)d.requestFullscreen().catch(()=>{})}drawPlay()}
+function drawPlay(){const d=$('#play'),p=PL.L[PL.i];if(!d)return;d.innerHTML=`<div class="pt">${esc(p.u)}</div><h1>${esc(tok(p.h))}</h1><div class="pb ${p.dyn?'dyn':''}">${p.quiz?`<ol type="A">${p.quiz.o.map((o,i)=>`<li class="${PL.ans&&i===p.quiz.a?'ok':''}">${esc(o)}</li>`).join('')}</ol>${PL.ans?`<p class="why">${esc(p.quiz.w)}</p>`:''}`:slideBody(p)}</div>${PL.note&&p.n?`<div class="pn">${nl(p.n)}</div>`:''}<div class="pf"><span>${PL.i+1}／${PL.L.length}</span>${srcHtml(p)?`<span class="ps">來源：${srcHtml(p)}</span>`:'<span class="ps"></span>'}<button data-a="pprev">◀</button><button data-a="pnext">${p.quiz&&!PL.ans?'看答案':'▶'}</button><button data-a="pnote">備註</button><button data-a="pend">結束</button></div>`;d.scrollTop=0;
+ const b=d.querySelector('.pb');b.style.zoom=1;for(let z=1;z>.45&&d.scrollHeight>d.clientHeight+2;z-=.06)b.style.zoom=z}
+const pmove=n=>{const p=PL.L[PL.i];if(n>0&&p.quiz&&!PL.ans){PL.ans=true;drawPlay();return}const j=PL.i+n;if(j<0||j>=PL.L.length)return;PL.i=j;PL.ans=false;drawPlay()};
+const pend=()=>{const d=$('#play');if(d)d.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+document.addEventListener('keydown',e=>{if(!$('#play'))return;const k=e.key;if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();pmove(1)}else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();pmove(-1)}else if(k==='n'||k==='N'){PL.note=!PL.note;drawPlay()}else if(k==='Escape')pend()});
+document.addEventListener('fullscreenchange',()=>{const d=$('#play');if(!d)return;if(!document.fullscreenElement&&d.dataset.fs)pend();else if(document.fullscreenElement){d.dataset.fs='1';drawPlay()}});
+const flat=u=>u.slides.map(p=>({...p,u:u.t}));
+/* 列印 */
+function pHand(u){const P=[];let cur=[],w=0;for(const p of u.slides){const n=3+(p.dyn?14:0)+(p.b||[]).reduce((a,b)=>a+Math.ceil(tok(b).length/36),0);if(w+n>33&&cur.length){P.push(cur);cur=[];w=0}cur.push(p);w+=n}if(cur.length)P.push(cur);return P.map((L,i)=>pg(`${i?'':`<h1>${esc(u.t)}</h1>`}${L.map(p=>`<h3 style="margin:4mm 0 1mm">${esc(tok(p.h))}</h3><div class="hand">${slideBody(p)}</div>`).join('')}<small style="position:absolute;bottom:8mm;left:17mm">${esc(S.set.site.name)}　自衛消防編組訓練講義　${i+1}／${P.length}</small>`,'handp')).join('')}
+function pQuiz(k){const L=S.mat.quiz,z=k?4:5,H=Array.from({length:Math.ceil(L.length/z)},(_,i)=>L.slice(i*z,i*z+z));return H.map((q,j)=>pg(`${j?'':`<h1>消防安全測驗${k?'（解答）':''}</h1><p>姓名：＿＿＿＿＿＿　部門：＿＿＿＿＿＿　日期：＿＿＿＿＿　得分：＿＿＿</p>`}${q.map((x,i)=>`<div style="margin-bottom:5mm"><b>（${k?'ABCD'[x.a]:'　'}）${j*z+i+1}. ${esc(x.q)}</b>${x.o.map((o,n)=>`<div style="margin-left:10mm">${'ABCD'[n]}. ${esc(o)}</div>`).join('')}${k?`<div style="margin-left:10mm">說明：${esc(x.w)}</div>`:''}</div>`).join('')}`)).join('')}
+async function matDlg(r,preset){const e=r||preset||{title:'',kind:'上課',min:10,text:'=== 第一頁標題\n- 重點一\n- 重點二\n> 講師備註（投影時按 N 才顯示）\n\n=== 第二頁標題\n- 重點',links:[]};let fs=[];
+ const v=await dialog(`<h3>${r?'修改':'新增'}教材</h3><label class="f">名稱<input id="g1" value="${esc(e.title)}"></label><div class="grid"><label class="f">類型<select id="g2">${['上課','上課＋實作','演練','補充'].map(x=>`<option ${x===e.kind?'selected':''}>${x}</option>`).join('')}</select></label><label class="f">分鐘<input id="g3" type="number" min="0" value="${esc(e.min)}"></label></div><label class="f">內容（=== 開頭是新的一頁；- 是重點；> 是講師備註）<textarea id="g4" style="min-height:240px">${esc(e.text)}</textarea></label><label class="f">連結（一行一個：名稱 網址）<textarea id="g5">${esc((e.links||[]).map(l=>l[0]+' '+l[1]).join('\n'))}</textarea></label><label class="f">加檔案（簡報、PDF、照片、影片）<input id="g6" type="file" multiple></label>${r?'<label><input type="checkbox" id="g7"> 刪除這份教材</label>':''}`,m=>{const q=i=>m.querySelector(i).value;const title=q('#g1').trim();if(!title){alert('請填名稱。');return false}const links=[];for(const l of q('#g5').split('\n').map(x=>x.trim()).filter(Boolean)){const z=/^(.*?)\s*(https:\/\/\S+)$/.exec(l);if(!z){alert('連結要以 https:// 開頭：'+l);return false}links.push([z[1]||z[2],z[2]])}fs=[...m.querySelector('#g6').files];if(!parseOwn(q('#g4')).length){alert('請填內容。');return false}return{title,kind:q('#g2'),min:Math.max(0,parseInt(q('#g3'))||0),text:q('#g4'),links,deleted:!!(r&&m.querySelector('#g7').checked)}},'儲存');
+ if(!v)return;const ok=await guard(async()=>{const id=r?r.id:'mat_'+uid(),files=[...((r&&r.files)||[])];for(const f of fs)files.push(await saveFile(id,f));await saveRec({...(r||{}),id,type:'mat',...v,files});S.unit=v.deleted?'':id});if(ok)render()}
+const COURSE4=[{t:'防護計畫、編組任務、火災案例與新法規',a:'13:00',b:'14:30',n:'教材：上課單元'},{t:'滅火訓練／通報訓練／避難訓練（分班實作）',a:'14:40',b:'15:40',n:'滅火器、消防栓、廣播'},{t:'自衛消防編組綜合演練',a:'15:50',b:'16:50',n:'教材：綜合演練腳本'},{t:'測驗、課後檢討與講評',a:'16:50',b:'17:20',n:'測驗卷'}];
+Object.assign(A,{matopen:b=>{S.unit=b.dataset.u;render();scrollTo(0,0)},matback:()=>{S.unit='';render()},
+ play:b=>{if(b.dataset.u==='quiz')return play(S.mat.quiz.map((q,i)=>({u:'消防安全測驗',h:(i+1)+'. '+q.q,quiz:q})),0);const u=units().find(x=>x.id===b.dataset.u);if(u)play(flat(u),+b.dataset.i||0)},
+ playall:()=>play(units().filter(u=>!u.hid&&/^上課/.test(u.kind)).flatMap(flat),0),pprev:()=>pmove(-1),pnext:()=>pmove(1),pnote:()=>{PL.note=!PL.note;drawPlay()},pend,
+ matprint:b=>{const u=units().find(x=>x.id===b.dataset.u);if(u)preview(pHand(u))},quizprint:b=>preview(pQuiz(+b.dataset.k)),
+ matnew:()=>matDlg(),matedit:b=>matDlg(S.recs[b.dataset.id]),matcopy:b=>{const u=units().find(x=>x.id===b.dataset.u);if(u)matDlg(null,{title:u.t+'（公司版）',kind:u.kind,min:u.min,text:toText(u),links:u.slides.flatMap(p=>p.src||[]).filter((l,i,a)=>a.findIndex(z=>z[1]===l[1])===i)})},
+ mathide:async b=>{const s=clone(S.set),h=s.matHide||[],k=b.dataset.u;s.matHide=h.includes(k)?h.filter(x=>x!==k):[...h,k];if(await guard(()=>saveSet(s)))keep()},
+ course4:()=>{if(!confirm('用 4 小時課程（13:00～17:20）取代目前的課程表？'))return;S.ed.course=clone(COURSE4);mark();keep()}});
 (async()=>{render();const h=await IDB.get('root').catch(()=>null);if(h)await useRoot(h,false)})();
 </script></body></html>
