@@ -44,7 +44,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#51606f}
 <div id="bars"></div><nav id="nav"></nav><main id="app"></main>
 <div id="pv"><div id="pvbar"><b>列印預覽</b><span id="pvn"></span><span class="sp"></span><button class="btn" data-a="print">🖨 列印／存成 PDF</button><button class="btn o" data-a="pvclose">關閉</button></div><div id="pvb"></div></div>
 <script>
-const APPVER='v0.1.2';
+const APPVER='v0.2.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -115,9 +115,19 @@ const LAWS=[
  {id:'hc',t:'新竹縣政府：自衛消防編組申請',v:'縣府線上申辦頁',s:'可線上申報，選場所轄區分隊；頁面有「自衛消防編組訓練成果」表單可下載。湖口分隊 03-5992454。',use:'訓練提報、成果申報',u:'https://eservices.hsinchu.gov.tw/ApplyCase/CaseInfo/88?PSN=373'},
  {id:'plan',t:'公司消防防護計畫',v:'115 年版',s:'每月檢查消防設備、4／11 月開委員會和做防災教育、訓練 10 日前提報，這些期限是公司計畫自己訂的。報備查後就要照做，要改就要變更計畫。',use:'每月、每半年固定工作',u:''}];
 const LAWV='2026-12-23';
+/* v0.2.0 自動查核：GitHub 每月 5 日更新同網站的 laws.json。KNOWN＝內建摘要依據的版本 */
+const KNOWN={D0120001:'20241129',D0120002:'20240122',D0120054:'20260225',D0120079:'20240202'};
+const LAWOF={D0120001:['a9','a13','a38','a40'],D0120002:['r5','r6'],D0120054:['insp'],D0120079:['mgr']};
+const ymd8=s=>/^\d{8}$/.test(s||'')?(+s.slice(0,4)-1911)+'/'+s.slice(4,6)+'/'+s.slice(6):'—';
+async function loadLaws(){S.laws=null;S.lawsErr='';try{const r=await withTimeout(fetch('laws.json',{cache:'no-store'}),8000,'讀取法規查核');if(r.status===404){S.lawsErr='還沒有自動查核紀錄';return}if(!r.ok)throw new Error('HTTP '+r.status);const j=await withTimeout(r.json(),8000,'讀取法規查核');if(!j||j.app!=='fire-laws'||!j.laws||!isD(String(j.checkedAt||'').slice(0,10)))throw new Error('格式不符');S.laws=j}catch(e){S.lawsErr='讀不到自動查核結果（'+e.message+'）'}}
+const ackOf=c=>{const a=(S.set.lawAck||{})[c]||'';return a>(KNOWN[c]||'')?a:KNOWN[c]||''};
+const lawAt=(c,m)=>{const x=((S.laws&&S.laws.changes)||[]).find(q=>q&&q.pcode===c&&q.to===m);return x&&isD(x.at)?x.at:String(S.laws.checkedAt).slice(0,10)};
+/* 修正日期比已確認的新，或已廢止 → 待確認 */
+function lawNews(){if(!S.laws||!S.set)return[];return Object.entries(S.laws.laws).filter(([c,l])=>KNOWN[c]&&l&&/^\d{8}$/.test(l.modified)&&l.modified>ackOf(c)).map(([c,l])=>({c,l,at:lawAt(c,l.modified),ch:(S.laws.changes||[]).filter(q=>q&&q.pcode===c&&q.to>ackOf(c))}))}
+const lawAge=()=>S.laws?diffD(String(S.laws.checkedAt).slice(0,10),today()):null;
 
 const DEFSET=()=>({app:'fire-settings',v:1,site:{name:'',addr:'',tel:'',owner:'',fire:'',branch:'',branchTel:'',room:''},mgr:{name:'',title:'',cert:'',trained:''},startDate:today().slice(0,8)+'01',
- roster:[],planRoster:[],planDate:'',zones:[{id:'z1',name:'全區',who:''}],equipOff:[],contacts:[],gear:[],laws:[],lawChecked:{},ruleEdit:{},reviewDays:10,resultDays:14,noticeDays:10,issueDays:14,updatedAt:'',updatedBy:''});
+ roster:[],planRoster:[],planDate:'',zones:[{id:'z1',name:'全區',who:''}],equipOff:[],contacts:[],gear:[],laws:[],lawChecked:{},lawAck:{},ruleEdit:{},reviewDays:10,resultDays:14,noticeDays:10,issueDays:14,updatedAt:'',updatedBy:''});
 const S={root:null,perm:'',loading:false,err:'',set:null,setState:'',shared:null,bad:[],recs:{},who:null,view:'home',year:new Date().getFullYear(),ed:null,edKind:'',dirty:false,sel:'',q:'',ck:'evac',cm:''};
 const recs=t=>Object.values(S.recs).filter(r=>r.type===t&&!r.deleted);
 const isAdmin=()=>!!(S.who&&S.who.admin);
@@ -142,7 +152,7 @@ async function loadAll(){S.loading=true;S.bad=[];render();
   if(rd)for await(const[n,h]of rd.entries()){if(h.kind!=='file'||!/\.json$/i.test(n))continue;
    const r=await readJSON(rd,n,'fire-rec');if(r.state!=='ok'){S.bad.push(['records/'+n,r.err||'讀不到']);continue}
    if(r.data.id+'.json'!==n){S.bad.push(['records/'+n,'檔名與內容不符，可能是 OneDrive 衝突副本，已略過']);continue}out[r.data.id]=r.data}
-  S.recs=out;checkWho();
+  S.recs=out;checkWho();await loadLaws();
  }catch(e){S.err='讀取資料夾失敗：'+e.message;S.setState='bad'}
  S.loading=false;render()}
 /* 重新整理後，用最新共用設定再查一次身分 */
@@ -214,6 +224,7 @@ function tasks(to,from){const s=S.set,L=[],a=from||s.startDate;const st=s.startD
  if(isD(s.mgr.trained)){const d=addY(s.mgr.trained,3);if(d>=st&&d<=to)push({key:'retrain',name:'防火管理人複訓',due:d,lead:180,cat:'每 3 年',law:'mgr',note:'完成後到「設定」更新最近一次受訓日期。',go:{v:'set'},done:false})}
  for(const e of recs('event')){if(e.due>to||(e.done&&e.due<st))continue;push({key:e.id,name:e.title,pub:e.kind==='其他'?'其他消防事項':e.kind,due:e.due,lead:e.lead,cat:'事項',note:e.note,done:!!e.done,ev:e})}
  for(const c of recs('check'))for(const q of issuesOf(c)){const due=addD(c.date,+s.issueDays);if(due>to||(q.v.fix&&due<st))continue;push({key:c.id+'#'+q.i,name:'缺失改善：'+(q.v.n||q.i),pub:'檢查缺失改善',due,lead:99,cat:'缺失',note:q.v.note||'',go:{v:'check',ck:c.kind,cm:c.ym},done:!!q.v.fix})}
+ for(const n of lawNews()){const due=addD(n.at,30);if(due<=to)push({key:'lawup_'+n.c,name:'法規修正待確認：'+n.l.name,due,lead:99,cat:'法規',law:(LAWOF[n.c]||[])[0],note:'修正日期 '+ymd8(n.l.modified)+'。看對照表，判斷要不要改工作或防護計畫。',go:{v:'law'},done:false})}
  return L.sort((p,q)=>p.due<q.due?-1:p.due>q.due?1:0)}
 const col=x=>x.done?'g':x.due<today()?'r':diffD(today(),x.due)<=x.lead?'y':'';
 const colTxt=x=>{if(x.done)return'已完成';const n=diffD(today(),x.due);return n<0?`逾期 ${-n} 天`:n===0?'今天到期':`剩 ${n} 天`};
@@ -240,7 +251,7 @@ function render(){$('#ver').textContent=APPVER;const w=$('#where');w.style.displ
 function taskBtns(x){if(x.go)return `<button class="btn o s" data-a="goto" data-k="${esc(x.key)}">前往</button>`;
  if(!isAdmin())return'';if(x.ev)return `<button class="btn s" data-a="evdone" data-id="${esc(x.ev.id)}">${x.done?'改回未完成':'完成'}</button> <button class="btn o s" data-a="evedit" data-id="${esc(x.ev.id)}">修改</button>`;
  return x.done?`<button class="btn o s" data-a="undo" data-k="${esc(x.key)}">改回未完成</button>`:`<button class="btn s" data-a="done" data-k="${esc(x.key)}">完成</button>`}
-function vHome(){const t=today(),all=tasks(addD(t,1200)),op=all.filter(x=>!x.done),r=op.filter(x=>col(x)==='r'),y=op.filter(x=>col(x)==='y'),yr=tasks(t.slice(0,4)+'-12-31',t.slice(0,4)+'-01-01').filter(x=>x.cat!=='缺失'&&x.cat!=='事項'),nx=op.filter(x=>!col(x)).slice(0,6);
+function vHome(){const t=today(),all=tasks(addD(t,1200)),op=all.filter(x=>!x.done),r=op.filter(x=>col(x)==='r'),y=op.filter(x=>col(x)==='y'),yr=tasks(t.slice(0,4)+'-12-31',t.slice(0,4)+'-01-01').filter(x=>!['缺失','事項','法規'].includes(x.cat)),nx=op.filter(x=>!col(x)).slice(0,6);
  const row=x=>`<tr><td><span class="tag ${col(x)}">${colTxt(x)}</span></td><td style="white-space:nowrap">${esc(x.due)}（${wd(x.due)}）</td><td><b>${esc(x.name)}</b>${x.sub?` <span class="tag">${esc(x.sub)}</span>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</td><td style="white-space:nowrap">${taskBtns(x)}</td></tr>`;
  const tb=(h,L,e)=>`<div class="card scroll"><h2>${h}</h2>${L.length?`<table>${L.map(row).join('')}</table>`:`<p class="hint">${e}</p>`}</div>`;const df=rosterDiff(S.set.roster);
  return `<div class="kpi"><div class="r"><b>${r.length}</b>逾期</div><div class="y"><b>${y.length}</b>即將到期</div><div class="g"><b>${yr.filter(x=>x.done).length}／${yr.length}</b>${t.slice(0,4)} 年固定工作已完成</div><div><b>${op.filter(x=>x.cat==='缺失').length}</b>檢查缺失待改善</div></div>
@@ -301,8 +312,15 @@ function vRoster(){if(S.edKind!=='set'){S.ed=clone(S.set);S.edKind='set'}const s
 const saveBar=()=>`<div class="sticky"><button class="btn" data-a="saveset" ${dis()}>💾 儲存</button><span id="dirty" class="hint">${S.dirty?'● 尚未儲存':''}</span></div>`;
 
 /* 法規、文件、設定 */
+function lawAuto(){const n=lawNews(),a=lawAge(),x=S.laws;
+ const st=!x?`<span class="tag y">${esc(S.lawsErr||'還沒有紀錄')}</span>`:`<span class="tag ${a>45?'y':'g'}">上次自動查核 ${esc(String(x.checkedAt).slice(0,10))}${a>45?'，已 '+a+' 天，請檢查排程':''}</span>`;
+ return `<div class="card"><div class="row"><h2 style="margin:0">自動查核</h2>${st}</div><p class="hint">每月 5 日自動比對下列法規。注意事項、裁處基準、公告、縣府網頁不在自動範圍，每年 1 月、7 月人工查核。資料來源：法務部全國法規資料庫。</p>
+ ${x?`<table><tr><th>法規</th><th>最新修正</th><th>狀態</th></tr>${Object.entries(x.laws).filter(([c])=>KNOWN[c]).map(([c,l])=>{const q=n.some(z=>z.c===c);return `<tr><td>${esc(l.name)}${l.abandoned?' <span class="tag r">已廢止</span>':''}</td><td>${ymd8(l.modified)}</td><td><span class="tag ${q?'r':'g'}">${q?'已修正，待確認':'和系統相同'}</span></td></tr>`}).join('')}</table>`:''}</div>
+ ${n.map(z=>`<div class="card" style="border-color:#f3a3a3"><div class="row"><h2 style="margin:0">⚠ ${esc(z.l.name)} 已修正</h2><span class="tag r">${ymd8(ackOf(z.c))} → ${ymd8(z.l.modified)}</span></div>${z.l.note?`<p>${esc(z.l.note)}</p>`:''}
+ ${z.ch.some(c=>(c.articles||[]).length)?z.ch.map(c=>(c.articles||[]).map(r=>`<h3>${esc(r.no)}</h3><table><tr><th style="width:50%">修正前</th><th>修正後</th></tr><tr><td style="white-space:pre-wrap">${esc(r.old||'（沒有這一條）')}</td><td style="white-space:pre-wrap">${esc(r.new||'（已刪除）')}</td></tr></table>`).join('')).join(''):'<p>沒有條文對照（可能只改附表，或這是第一次查核）。請開官方網頁看沿革。</p>'}
+ <p class="hint">下面的重點摘要不會自動改。看完如果影響期限或表單，請到「設定」調整，或請 Claude 更新摘要。</p><div class="row"><a class="btn o s" style="text-decoration:none" href="${esc('https://law.moj.gov.tw/LawClass/LawHistory.aspx?pcode='+z.c)}" target="_blank" rel="noopener noreferrer">官方沿革</a><button class="btn s" data-a="lawack" data-c="${esc(z.c)}" ${dis()}>已看過，確認</button></div></div>`).join('')}`}
 function vLaw(){const q=S.q.toLowerCase(),ck=S.set.lawChecked||{},L=allLaws().filter(l=>!q||[l.t,l.s,l.use,l.w].join(' ').toLowerCase().includes(q));
- return `<div class="card"><div class="row"><input id="q" placeholder="搜尋法規、關鍵字" value="${esc(S.q)}" style="width:280px"><span class="sp"></span><button class="btn o" data-a="lawnew" ${dis()}>＋ 新增法規</button></div><p class="hint">這裡是重點摘要，不是條文全文，也不會自動更新。以官方條文為準；每年 1 月、7 月會提醒查核。</p></div>
+ return `<div class="card"><div class="row"><input id="q" placeholder="搜尋法規、關鍵字" value="${esc(S.q)}" style="width:280px"><span class="sp"></span><button class="btn o" data-a="lawnew" ${dis()}>＋ 新增法規</button></div><p class="hint">這裡是重點摘要，不是條文全文，摘要內容不會自動改，以官方條文為準。</p></div>${lawAuto()}
  ${L.map(l=>{const d=ck[l.id]||(l.own?l.added:LAWV),old=diffD(d,today())>200;return `<div class="card" id="law-${esc(l.id)}"><div class="row"><h2 style="margin:0">${esc(l.t)}</h2><span class="tag">${esc(l.v)}</span><span class="sp"></span><span class="tag ${old?'y':'g'}">查核 ${esc(d)}</span></div><p>${esc(l.s)}</p>${l.w?`<div class="warn">${esc(l.w)}</div>`:''}<p class="hint">用在：${esc(l.use)}</p><div class="row">${/^https:\/\//.test(l.u||'')?`<a class="btn o s" style="text-decoration:none" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">開啟來源網頁</a>`:''}<button class="btn o s" data-a="lawck" data-id="${esc(l.id)}" ${dis()}>已查核</button>${l.own?`<button class="btn o s" data-a="lawdel" data-id="${esc(l.id)}" ${dis()}>刪除</button>`:''}</div></div>`}).join('')||'<div class="card">找不到符合的法規。</div>'}`}
 const DCAT=['消防防護計畫','訓練成果','檢修申報','證書','檢查表掃描','會議與教育紀錄','其他'];
 function vDoc(){const L=[...recs('doc'),...Object.values(S.recs).filter(r=>r.type!=='doc'&&!r.deleted&&(r.files||[]).length).map(r=>({...r,cat:r.type==='train'?'訓練成果':'完成紀錄',title:r.type==='train'?halfName(r.half)+'訓練':r.title||r.name,date:r.date||r.at,ro:true}))].sort((a,b)=>(a.date||'')<(b.date||'')?1:-1);
@@ -395,6 +413,7 @@ const A={
   if(await guard(()=>saveSet(s))){clr();toast('已儲存');keep()}},
  setplan:async()=>{const r=await dialog('<h3>設為已報備查版本</h3><p>確認目前名單和送消防隊備查的計畫相同。</p><label class="f">備查日期<input type="date" id="p1"></label>',m=>{const v=m.querySelector('#p1').value;return isD(v)?v:false});if(r){S.ed.planRoster=S.ed.roster.filter(p=>p.name).map(p=>clone(p));S.ed.planDate=r;mark();keep()}},
  golaw:b=>{go('law')},lawck:async b=>{const s=clone(S.set);s.lawChecked[b.dataset.id]=today();if(await guard(()=>saveSet(s)))keep()},
+ lawack:async b=>{const c=b.dataset.c,n=lawNews().find(x=>x.c===c);if(!n)return;const r=await dialog(`<h3>確認：${esc(n.l.name)}</h3><p>修正日期 ${ymd8(n.l.modified)}。確認後提醒會消失。</p><label class="f">對公司的影響（會留紀錄）<textarea id="k1" placeholder="例：沒有影響／訓練時數改了，要變更防護計畫"></textarea></label>`,m=>m.querySelector('#k1').value.trim()||false,'確認');if(!r)return;const s=clone(S.set);s.lawAck={...(s.lawAck||{}),[c]:n.l.modified};for(const i of LAWOF[c]||[])s.lawChecked[i]=today();s.lawLog=[{c,name:n.l.name,to:n.l.modified,at:today(),by:S.who.name,note:r},...(s.lawLog||[])].slice(0,50);await guard(()=>saveSet(s));render()},
  lawnew:async()=>{const r=await dialog('<h3>新增法規</h3><label class="f">名稱與條號<input id="l1"></label><label class="f">版本／修正日期<input id="l2"></label><label class="f">重點<textarea id="l3"></textarea></label><label class="f">用在哪些工作<input id="l4"></label><label class="f">官方連結（https://）<input id="l5"></label>',m=>{const v=i=>m.querySelector(i).value.trim();if(!v('#l1')||!v('#l3'))return false;if(v('#l5')&&!/^https:\/\//.test(v('#l5'))){alert('連結要以 https:// 開頭');return false}return{id:'u'+uid(),t:v('#l1'),v:v('#l2'),s:v('#l3'),use:v('#l4'),u:v('#l5'),added:today()}},'新增');if(r){const s=clone(S.set);s.laws.push(r);await guard(()=>saveSet(s));render()}},
  lawdel:async b=>{if(!confirm('刪除這條法規？'))return;const s=clone(S.set);s.laws=s.laws.filter(l=>l.id!==b.dataset.id);await guard(()=>saveSet(s));render()},
  docnew:async()=>{let fs=[];const r=await dialog(`<h3>加入文件</h3><label class="f">類別<select id="o1">${DCAT.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">名稱<input id="o2"></label><label class="f">文件日期<input type="date" id="o3" value="${today()}"></label><label class="f">檔案<input type="file" id="o4" multiple></label>`,m=>{fs=[...m.querySelector('#o4').files];const t=m.querySelector('#o2').value.trim();return t&&fs.length?{cat:m.querySelector('#o1').value,title:t,date:m.querySelector('#o3').value}:false},'加入');if(r){await guard(async()=>{const id='doc_'+uid(),files=[];for(const f of fs)files.push(await saveFile(id,f));await saveRec({id,type:'doc',...r,files})});render()}},
