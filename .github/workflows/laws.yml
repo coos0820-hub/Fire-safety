@@ -1,0 +1,37 @@
+name: 每月查核法規
+on:
+  schedule:
+    - cron: '17 1 5 * *'   # 每月 5 日 09:17（台灣時間）
+  workflow_dispatch:        # 可以手動執行
+  push:
+    branches: [main]
+    paths: ['scripts/update_laws.py', '.github/workflows/laws.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: laws
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下載全國法規資料庫開放資料
+        run: |
+          curl -fsSL --retry 4 --retry-delay 20 --retry-all-errors --max-time 240 -o /tmp/law.zip https://law.moj.gov.tw/api/Ch/Law/JSON
+          curl -fsSL --retry 4 --retry-delay 20 --retry-all-errors --max-time 240 -o /tmp/order.zip https://law.moj.gov.tw/api/Ch/Order/JSON
+          ls -l /tmp/*.zip
+      - name: 比對並更新 laws.json
+        run: python3 scripts/update_laws.py /tmp/law.zip /tmp/order.zip laws.json
+      - name: 存回 repo 並更新網頁
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add laws.json
+          git commit -m "法規查核 $(TZ=Asia/Taipei date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # 用 GITHUB_TOKEN 推送不會自動重建 Pages，要另外要求
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
