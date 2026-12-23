@@ -48,7 +48,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#51606f}
 <div id="bars"></div><nav id="nav"></nav><main id="app"></main>
 <div id="pv"><div id="pvbar"><b>列印預覽</b><span id="pvn"></span><span class="sp"></span><button class="btn" data-a="print">🖨 列印／存成 PDF</button><button class="btn o" data-a="pvclose">關閉</button></div><div id="pvb"></div></div>
 <script>
-const APPVER='v0.3.1';
+const APPVER='v0.3.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -160,7 +160,7 @@ async function loadAll(){S.loading=true;S.bad=[];render();
    if(r.data.id+'.json'!==n){S.bad.push(['records/'+n,'檔名與內容不符，可能是 OneDrive 衝突副本，已略過']);continue}out[r.data.id]=r.data}
   S.recs=out;checkWho();await Promise.all([loadLaws(),loadMat()]);
  }catch(e){S.err='讀取資料夾失敗：'+e.message;S.setState='bad'}
- S.loading=false;render()}
+ S.loading=false;render();syncStatus(false)}
 /* 重新整理後，用最新共用設定再查一次身分 */
 function checkWho(){let w=null;try{w=JSON.parse(sessionStorage.getItem('fire_who')||'null')}catch(e){}
  S.who=null;if(!w||!S.shared)return;
@@ -177,7 +177,7 @@ async function login(){if(!await getShared())return;
   if(!n){const h=await adminHash(v);if(h===S.shared.adminHash)w={name:'管理者',admin:true,h}}
   else{const h=await pinHash(v),p=ppl.find(x=>x.name===n);if(p&&p.pin===h)w={name:n,admin:false,h}}
   if(!w){m.querySelector('#lp').value='';m.querySelector('#lt').textContent='密碼或 PIN 錯誤，請重新輸入';return false}return w},'登入');
- if(r){S.who=r;sessionStorage.setItem('fire_who',JSON.stringify({name:r.name,h:r.h}));render()}}
+ if(r){S.who=r;sessionStorage.setItem('fire_who',JSON.stringify({name:r.name,h:r.h}));render();await syncStatus(true)}}
 
 /* ---------- 寫入（寫之前先比對是不是別人改過） ---------- */
 async function saveRec(r){if(!canW())throw new Error('目前不能修改（未登入或設定檔異常）');if(!isAdmin()&&r.type!=='check')throw new Error('只有管理者可以修改');
@@ -190,7 +190,14 @@ async function saveSet(s){if(!isAdmin()||!['ok','missing'].includes(S.setState))
  if((old.state==='ok'?old.data.updatedAt:'')!==(s.updatedAt||''))throw new Error('設定剛被其他電腦改過。請先按「⟳」重新讀取再修改');
  const x=clone(s);x.app='fire-settings';x.updatedAt=nowIso();x.updatedBy=S.who.name;await writeJSON(S.root,'settings.json',x);S.set=Object.assign(DEFSET(),x);S.setState='ok';await writeStatus()}
 /* 給入口網站讀的摘要：只有工作名稱和期限，沒有姓名、電話 */
-async function writeStatus(){const t=today();try{const L=tasks(addD(t,400)).filter(x=>!x.done).map(x=>({n:x.pub||x.name,d:x.due,l:x.lead}));
+const statusItems=()=>tasks(addD(today(),400)).filter(x=>!x.done).map(x=>({n:x.pub||x.name,d:x.due,l:x.lead}));
+/* v0.3.2 管理者登入或重新讀取後，摘要和現在不同（或不是今天寫的）就更新；ask＝剛按登入，可以要求寫入權限 */
+async function syncStatus(ask){if(!canW()||!isAdmin())return;try{
+  if(await withTimeout(S.root.queryPermission({mode:'readwrite'}),6000,'權限查詢')!=='granted'){if(!ask)return;await ensureW()}
+  const o=await readJSON(S.root,'fire_status.json','fire-status'),L=statusItems();
+  if(o.state==='ok'&&JSON.stringify(o.data.items)===JSON.stringify(L)&&ymd(new Date(o.data.at))===today())return;
+  await writeStatus();if(ask)toast('入口網站摘要已更新')}catch(e){toast('入口網站摘要沒有更新：'+e.message)}}
+async function writeStatus(){try{const L=statusItems();
  await writeJSON(S.root,'fire_status.json',{app:'fire-status',v:1,at:nowIso(),items:L})}catch(e){toast('入口網站摘要沒有更新：'+e.message)}}
 async function guard(fn){try{const r=await fn();return r===undefined?true:r}catch(e){alert('沒有存檔：'+e.message);return false}}
 async function saveFile(id,file,name){await ensureW();const d=await subdir(await subdir(S.root,'files',true),id,true);let n=(name||file.name||'檔案').replace(/[\\/:*?"<>|#%&]+/g,'_').slice(-90);
