@@ -44,7 +44,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#51606f}
 <div id="bars"></div><nav id="nav"></nav><main id="app"></main>
 <div id="pv"><div id="pvbar"><b>列印預覽</b><span id="pvn"></span><span class="sp"></span><button class="btn" data-a="print">🖨 列印／存成 PDF</button><button class="btn o" data-a="pvclose">關閉</button></div><div id="pvb"></div></div>
 <script>
-const APPVER='v0.1.1';
+const APPVER='v0.1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -104,12 +104,14 @@ const LAWS=[
  {id:'a9',t:'消防法 第 9 條',v:'113/11/29 修正',s:'消防安全設備要定期檢修。管理權人依場所類型，委託檢修專業機構、消防設備師或消防設備士辦理；檢修與申報的細節另定辦法。',use:'委託檢修、檢修申報',u:MOJ+'D0120001'},
  {id:'a13',t:'消防法 第 13 條',v:'113/11/29 修正',s:'一定規模以上建築物，管理權人要遴用防火管理人、訂定消防防護計畫並報備查。防火管理人遴用次日起 15 日內報備查，異動亦同。防火管理人須為管理或監督層次、受訓領有合格證書，並定期複訓。',use:'防火管理人異動、計畫變更、複訓',u:MOJ+'D0120001'},
  {id:'a38',t:'消防法 第 38 條（檢修罰則）',v:'113/11/29 修正',s:'管理權人未依規定定期檢修：1 萬元以上 5 萬元以下罰鍰，並通知限期改善；屆期未改善可按次處罰。',use:'檢修申報',u:MOJ+'D0120001'},
- {id:'a40',t:'消防法 第 40 條（防火管理罰則）',v:'113/11/29 修正',s:'營業使用場所未遴用防火管理人訂定計畫，或未訂施工中計畫：2 萬元以上 30 萬元以下。發生火災時未依計畫執行防火管理業務，也是 2 萬元以上 30 萬元以下。部分缺失限期未改善：2 萬元以上 10 萬元以下。',use:'全部防火管理工作',u:MOJ+'D0120001'},
- {id:'r5',t:'消防法施行細則 第 5 條',v:'113/01/22 修正',s:'消防防護計畫的內容。員工 10 人以上至少編滅火、通報、避難引導班；50 人以上增編安全防護班、救護班。防火避難設施每月至少自行檢查 1 次。滅火、通報、避難訓練每半年至少 1 次、每次不少於 4 小時，並事先通報主管機關。',use:'每半年訓練、每月檢查、編組',u:MOJ+'D0120002',w:'公司舊表單寫的「第 15 條」是修正前的條號，現在是第 5 條。條文只寫「事先通報」；「10 日前」來自提報表上的說明。'},
+ {id:'a40',t:'消防法 第 40 條（防火管理罰則）',v:'113/11/29 修正',s:'平時未報備查，或未依計畫執行防火管理業務（含訓練）：先通知限期改善，屆期未改善，罰管理權人 2 萬元以上 10 萬元以下。發生火災時未依計畫執行：直接罰 2 萬元以上 30 萬元以下。營業場所未遴用防火管理人訂計畫，或未訂施工中計畫：直接罰 2 萬元以上 30 萬元以下。罰後仍不改善可按次處罰，並得停業或停止使用 30 日以下。',use:'全部防火管理工作',u:MOJ+'D0120001',w:'被罰的是管理權人，不是防火管理人。'},
+ {id:'r5',t:'消防法施行細則 第 5 條',v:'113/01/22 修正',s:'消防防護計畫的內容。員工 10 人以上至少編滅火、通報、避難引導班；50 人以上增編安全防護班、救護班。防火避難設施每月至少自行檢查 1 次。滅火、通報、避難訓練每半年至少 1 次、每次不少於 4 小時，並事先通報主管機關。',use:'每半年訓練、每月檢查、編組',u:MOJ+'D0120002',w:'公司舊表單寫的「第 15 條」是修正前的條號，現在是第 5 條。訓練和「防災應變之教育訓練」是分開的兩款，只上課不能直接抵訓練。'},
+ {id:'notice',t:'消防機關辦理防火管理業務注意事項 第 3、4 點',v:'109/07/03 修正',s:'訓練 10 日前填「自衛消防編組訓練計畫提報表」向消防機關提出，郵寄以郵戳為憑；訓練結束翌日起 14 日內提報成果備查。施工中消防防護計畫於開工 3 日前提報。防火管理人異動、計畫製定或變更各有指定提報表。',use:'訓練前提報、送訓練成果、異動、施工',u:'https://law.nfa.gov.tw/MOBILE/law.aspx?LSID=FL044064',w:'這是消防署規範消防機關受理作業的行政規定，沒有寫逾期怎麼補；來不及 10 日前提報時，請先問轄區分隊。'},
+ {id:'fine',t:'消防安全檢查違法案件處理注意事項（防火管理裁處基準）',v:'114/05/27 修正',s:'消防法第 40 條第 3 項的裁處上限：嚴重違規第 1 次 5 萬元、第 2 次 8 萬元、第 3 次起 10 萬元；一般違規第 1 次 3 萬元、第 2 次 6 萬元、第 3 次起 10 萬元。下限都是 2 萬元。',use:'了解違規後果',u:'https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg031097/ch02/type2/gov10/num2/Eg.pdf'},
  {id:'r6',t:'消防法施行細則 第 6 條',v:'113/01/22 修正',s:'增建、改建、修建、室內裝修施工時，要另訂施工中消防防護計畫，並於施工 3 日前報請備查。',use:'施工事項',u:MOJ+'D0120002'},
- {id:'insp',t:'消防安全設備檢修及申報辦法 附表一',v:'112/03/01 修正',s:'丁類場所每年檢修 1 次，每年 11 月底前申報。檢修與申報要在同一年度；檢修時間距前次申報期限不得少於 6 個月。',use:'委託檢修、檢修申報',u:'https://gazette2.nat.gov.tw/EG_FileManager/eguploadpub/eg029037/ch02/type1/gov10/num2/images/Eg01.pdf',w:'「檢修完成後 15 日內申報」依公司防護計畫；申報期限以本表為準。'},
+ {id:'insp',t:'消防安全設備檢修及申報辦法',v:'115/02/25 修正',s:'丁類場所每年檢修 1 次，每年 11 月底前申報（附表一）。檢修與申報要在同一年度；檢修時間距前次申報期限不得少於 6 個月。由管理權人填申報表並附文件申報。檢修完成要貼「檢修完成標示」，新樣式自 115/09/01 施行。',use:'委託檢修、檢修申報',u:MOJ+'D0120054',w:'「檢修完成後 15 日內申報」依公司防護計畫；法定期限以附表一為準。115/09/01 之後做的檢修，請確認廠商貼的是新樣式標示。'},
  {id:'scale',t:'公告：一定規模以上之建築物',v:'114/09/16 公告，115/01/01 生效',s:'第 11 款：總樓地板面積 500 平方公尺以上，而且員工 30 人以上的高、中、低度危險工作場所、倉庫或機關（構），要實施防火管理。',use:'判斷公司是否適用',u:'https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg031176/ch02/type1/gov10/num1/Eg.pdf'},
- {id:'mgr',t:'防火管理人訓練與專業機構登錄及管理辦法 第 3～5 條',v:'以官方網站為準',s:'初訓不少於 12 小時、複訓不少於 6 小時；自初訓結束日起，每 3 年至少複訓 1 次。',use:'防火管理人複訓',u:'https://www.fpa119.org/fire-safety-commercial/required-places-fire-manager/',w:'這條的重點取自協會整理的網頁，還沒有對過官方條文；下次法規查核時請確認。'},
+ {id:'mgr',t:'防火管理人訓練與專業機構登錄及管理辦法 第 3～5 條',v:'113/02/02 訂定',s:'初訓不少於 12 小時、複訓不少於 6 小時；自初訓結束日起，每 3 年至少複訓 1 次。合格證書有效期間 3 年，從訓練結束日起算。',use:'防火管理人複訓',u:MOJ+'D0120079'},
  {id:'hc',t:'新竹縣政府：自衛消防編組申請',v:'縣府線上申辦頁',s:'可線上申報，選場所轄區分隊；頁面有「自衛消防編組訓練成果」表單可下載。湖口分隊 03-5992454。',use:'訓練提報、成果申報',u:'https://eservices.hsinchu.gov.tw/ApplyCase/CaseInfo/88?PSN=373'},
  {id:'plan',t:'公司消防防護計畫',v:'115 年版',s:'每月檢查消防設備、4／11 月開委員會和做防災教育、訓練 10 日前提報，這些期限是公司計畫自己訂的。報備查後就要照做，要改就要變更計畫。',use:'每月、每半年固定工作',u:''}];
 const LAWV='2026-12-23';
@@ -208,7 +210,7 @@ function tasks(to,from){const s=S.set,L=[],a=from||s.startDate;const st=s.startD
    else{const d=S.recs['done_'+key];x.done=!!(d&&!d.deleted);x.rec=x.done?d:null}push(x)}}
  for(let q=+st.slice(0,4);q<=+to.slice(0,4);q++)for(const h of[q+'-H1',q+'-H2']){const e=halfEnd(h);if(e<s.startDate)continue;const t=recs('train').find(x=>x.half===h);
   if(!t){for(const[k,n,d,l]of[['plan','排定訓練日期',addD(e,-30),30],['drill','實施訓練',e,30]])if(d>=st&&d<=to)push({key:'tr_'+k+'_'+h,name:halfName(h)+n,due:d,lead:l,cat:'每半年',law:'r5',go:{v:'train',half:h},done:false})}
-  else for(const[k,n]of STG){const d=stageDue(t,k);if((!isD(t.date)&&(k==='review'||k==='result'))||d>to)continue;const dn=!!(t.stages&&t.stages[k]);if(dn&&d<st)continue;push({key:'tr_'+k+'_'+h,name:halfName(h)+n,due:d,lead:k==='notice'?20:14,cat:'每半年',law:'r5',go:{v:'train',id:t.id},done:dn,sub:k==='notice'&&!isD(t.date)?'還沒排日期':''})}}
+  else for(const[k,n]of STG){const d=stageDue(t,k);if((!isD(t.date)&&(k==='review'||k==='result'))||d>to)continue;const dn=!!(t.stages&&t.stages[k]);if(dn&&d<st)continue;push({key:'tr_'+k+'_'+h,name:halfName(h)+n,due:d,lead:k==='notice'?20:14,cat:'每半年',law:k==='notice'||k==='result'?'notice':'r5',go:{v:'train',id:t.id},done:dn,sub:k==='notice'&&!isD(t.date)?'還沒排日期':''})}}
  if(isD(s.mgr.trained)){const d=addY(s.mgr.trained,3);if(d>=st&&d<=to)push({key:'retrain',name:'防火管理人複訓',due:d,lead:180,cat:'每 3 年',law:'mgr',note:'完成後到「設定」更新最近一次受訓日期。',go:{v:'set'},done:false})}
  for(const e of recs('event')){if(e.due>to||(e.done&&e.due<st))continue;push({key:e.id,name:e.title,pub:e.kind==='其他'?'其他消防事項':e.kind,due:e.due,lead:e.lead,cat:'事項',note:e.note,done:!!e.done,ev:e})}
  for(const c of recs('check'))for(const q of issuesOf(c)){const due=addD(c.date,+s.issueDays);if(due>to||(q.v.fix&&due<st))continue;push({key:c.id+'#'+q.i,name:'缺失改善：'+(q.v.n||q.i),pub:'檢查缺失改善',due,lead:99,cat:'缺失',note:q.v.note||'',go:{v:'check',ck:c.kind,cm:c.ym},done:!!q.v.fix})}
@@ -311,7 +313,7 @@ function vSet(){if(S.edKind!=='set'){S.ed=clone(S.set);S.edKind='set'}const s=S.
  <div class="card scroll"><h2>檢查區域</h2><table><tr><th>區域名稱</th><th>負責人</th><th></th></tr>${s.zones.map((z,i)=>`<tr><td>${inp(`zones.${i}.name`,z.name)}</td><td>${inp(`zones.${i}.who`,z.who)}</td><td><button class="btn o s" data-a="rowdel" data-l="zones" data-i="${i}" ${dis()}>刪除</button></td></tr>`).join('')}</table><button class="btn o s" data-a="rowadd" data-l="zones" ${dis()}>＋ 加區域</button>
  <h3>檢查的設備（公司沒有的取消勾選）</h3><div class="row">${EQUIP.map(([n])=>`<label><input type="checkbox" data-eq="${esc(n)}" ${s.equipOff.includes(n)?'':'checked'} ${dis()}> ${esc(n)}</label>`).join('　')}</div></div>
  <div class="card scroll"><h2>固定工作</h2><table><tr><th>工作</th><th style="width:220px">月份（用逗號分開）</th><th style="width:120px">幾天前變黃</th><th>啟用</th></tr>${RULES.map(r=>{const e={...r,...(s.ruleEdit[r.id]||{})};return `<tr><td>${esc(r.name)}<div class="hint">${esc(r.note)}</div></td><td><input class="w" data-rule="${r.id}" data-k="months" value="${esc(e.months.join(','))}" ${dis()}></td><td><input class="w" type="number" min="0" data-rule="${r.id}" data-k="lead" value="${esc(e.lead)}" ${dis()}></td><td><input type="checkbox" data-rule="${r.id}" data-k="off" ${e.off?'':'checked'} ${dis()}></td></tr>`}).join('')}</table>
- <div class="grid" style="margin-top:10px">${F('訓練前幾天提報',inp('noticeDays',s.noticeDays,'type="number" min="0"'))}${F('訓練後幾天內送成果',inp('resultDays',s.resultDays,'type="number" min="1"'))}${F('訓練後幾天內開檢討會',inp('reviewDays',s.reviewDays,'type="number" min="1"'))}${F('缺失幾天內改善',inp('issueDays',s.issueDays,'type="number" min="1"'))}${F('系統開始管理日',inp('startDate',s.startDate,'type="date"'))}</div><p class="hint">「送成果 14 天」參考中央版範例，新竹縣的實際期限請問分隊。「檢討會 10 天」和「缺失 14 天」是系統預設。</p></div>${saveBar()}`}
+ <div class="grid" style="margin-top:10px">${F('訓練前幾天提報',inp('noticeDays',s.noticeDays,'type="number" min="0"'))}${F('訓練後幾天內送成果',inp('resultDays',s.resultDays,'type="number" min="1"'))}${F('訓練後幾天內開檢討會',inp('reviewDays',s.reviewDays,'type="number" min="1"'))}${F('缺失幾天內改善',inp('issueDays',s.issueDays,'type="number" min="1"'))}${F('系統開始管理日',inp('startDate',s.startDate,'type="date"'))}</div><p class="hint">「10 日前提報」「14 日內送成果」依消防署注意事項第 4 點。「檢討會 10 天」和「缺失 14 天」是系統預設。</p></div>${saveBar()}`}
 /* ---------- 列印 ---------- */
 const bx=b=>b?'■':'□';
 const pg=(h,c='')=>`<section class="pg ${c}">${h}</section>`;
@@ -325,7 +327,7 @@ function pReport(t,res){const s=S.set.site,g=t.guide==='要',k=+t.truck||0;retur
  <tr><th>參加人數</th><td>${res?joined(t):esc(t.plan||t.roster.length)} 人</td><th>前次訓練日期</th><td>${roc(t.prev)}</td></tr>
  <tr><th>派員指導</th><td>${bx(g)}要　${bx(!g)}不要</td><th>消防車支援</th><td>${bx(k>0)}需要 ${k||'＿'} 輛　${bx(!k)}不要</td></tr><tr><th>其他</th><td colspan="3">${esc(t.other)}</td></tr>
  <tr><th style="border-top:3px solid #000">綜合意見（消防機關填寫）</th><td colspan="4" style="height:62mm;vertical-align:top;border-top:3px solid #000">□准予備查。<br>□不予備查：<br><br>職名章：　　　　　　　　　　　分隊章：<br><br><br>主　管：</td></tr></table>
- <small>1.依消防法施行細則第 5 條第 1 項第 5 款規定辦理，並應於實際訓練日期 10 日前，提報消防機關。<br>2.為落實滅火、通報及避難訓練之實施，應結合自衛消防編組進行，故應製定自衛消防編組訓練計畫。</small>`)}
+ <small>1.依消防法施行細則第 5 條第 1 項第 5 款及消防機關辦理防火管理業務注意事項第 4 點辦理，並應於實際訓練日期 10 日前，提報消防機關。<br>2.為落實滅火、通報及避難訓練之實施，應結合自衛消防編組進行，故應製定自衛消防編組訓練計畫。</small>`)}
 function pCover(t){const s=S.set.site;return pg(`<div><h1 style="font-size:26pt;margin-top:30mm">${esc(halfName(t.half))}</h1><h1 style="font-size:26pt;margin-bottom:30mm">自衛消防編組訓練成果</h1>${[['場所名稱',s.name],['管理權人',s.owner],['防火管理人',S.set.mgr.name],['訓練日期',roc(t.date)]].map(x=>`<p style="font-size:17pt;margin-bottom:9mm">${x[0]}：${esc(x[1])}</p>`).join('')}<p style="font-size:14pt;margin-top:24mm">檢附資料：<br>一、課程表<br>二、簽到表<br>三、訓練成果相片</p></div>`,'cover')}
 function pCourse(t){return pg(`<h1>自衛消防編組訓練課程表</h1><table><colgroup><col style="width:12%"><col><col style="width:28%"><col style="width:18%"></colgroup><tr><th>節次</th><th>課程內容</th><th>時間</th><th>備考</th></tr>${t.course.map((c,i)=>`<tr style="height:${Math.min(38,150/t.course.length)}mm"><td class="c">${i+1}</td><td>${nl(c.t)}</td><td class="c">${esc(c.a)}～${esc(c.b)}</td><td>${esc(c.n)}</td></tr>`).join('')}</table><p style="margin-top:12mm">管理權人：　　　　　　　　　　　　（簽章）</p><p style="margin-top:12mm">防火管理人：　　　　　　　　　　　（簽章）</p>`)}
 function signRows(t){const by=BANS.map(b=>[b,t.roster.filter(p=>p.ban===b&&p.name)]).filter(x=>x[1].length);let h='';for(const[b,L]of by)L.forEach((p,i)=>{h+=`<tr>${i?'':`<th rowspan="${L.length}">${b}</th>`}<td class="c">${esc(p.role)}</td><td>${esc(p.name)}</td><td></td><td>${esc(p.note)}</td></tr>`});return h}
